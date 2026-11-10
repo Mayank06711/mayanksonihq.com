@@ -1,0 +1,16 @@
+# secrets — .mcp.json contains a Stitch API key, never commit it
+.mcp.json
+worker/.admin_token.txt
+.env
+.env.*
+.dev.vars
+
+# deps / build
+node_modules/
+dist/
+.astro/
+.wrangler/
+
+# misc
+*.log
+.DS_Store

@@ -1,0 +1,25 @@
+{
+  // mayanks.dev API — contact form, testimonials (moderated), site assistant.
+  // DEPLOY CHECKLIST (after Mayank picks the Cloudflare account):
+  //   1. wrangler d1 create mayanks_dev            -> paste database_id below
+  //   2. npm run db:init                           -> creates tables
+  //   3. wrangler secret put ADMIN_TOKEN           -> long random string for /api/admin/*
+  //   4. wrangler deploy
+  //   5. attach route: mayanks.dev/api/* (below) once the domain is on the account
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mayanks-dev-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-06-01",
+  "observability": { "enabled": true },
+  "ai": { "binding": "AI" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mayanks_dev",
+      "database_id": "ee999cd0-fb8d-490b-b008-71e1061da792"
+    }
+  ],
+  "workers_dev": true
+  // when mayanks.dev is on the account, add:
+  // "routes": [{ "pattern": "mayanks.dev/api/*", "zone_name": "mayanks.dev" }]
+}

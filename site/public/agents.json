@@ -1,0 +1,52 @@
+{
+  "name": "mayanksonihq.com",
+  "description": "Personal portfolio of Mayank Soni, software engineer in Bengaluru, India. AI products, voice agents, end-to-end platforms. Ex ClickPe (YC W23), ex co-founder of Rolaa AI.",
+  "owner": {
+    "name": "Mayank Soni",
+    "email": "hi@mayanksonihq.com",
+    "links": {
+      "github": "https://github.com/Mayank06711",
+      "linkedin": "https://www.linkedin.com/in/mayank-soni-89b006233/",
+      "medium": "https://medium.com/@mayankatwork67",
+      "sponsors": "https://github.com/sponsors/Mayank06711"
+    }
+  },
+  "capabilities": [
+    {
+      "id": "ask-about-mayank",
+      "description": "Ask questions about Mayank's work, projects, story or contact options. Answers are grounded in approved site content only; unknown answers are refused honestly.",
+      "endpoint": "https://mayanks-dev-api.rolaa-ai12345.workers.dev/api/assistant",
+      "method": "POST",
+      "input": { "question": "string, max 500 chars" },
+      "output": { "answer": "string" }
+    },
+    {
+      "id": "leave-message",
+      "description": "Send Mayank a message (hiring, collaboration, anything serious). He replies by email and can set up a Google Meet call.",
+      "endpoint": "https://mayanks-dev-api.rolaa-ai12345.workers.dev/api/contact",
+      "method": "POST",
+      "input": {
+        "name": "string, required",
+        "email": "string, required, valid email",
+        "message": "string, required, at least 30 letters or digits (spaces and symbols do not count)"
+      },
+      "output": { "ok": "boolean" }
+    },
+    {
+      "id": "book-mentorship-call",
+      "description": "Book a paid mentorship or career-guidance call (interview prep, resume review, honest career guidance).",
+      "url": "https://topmate.io/mayank_soni67"
+    },
+    {
+      "id": "submit-testimonial",
+      "description": "Submit a testimonial about working with Mayank. Published only after his approval. Anonymous allowed.",
+      "endpoint": "https://mayanks-dev-api.rolaa-ai12345.workers.dev/api/testimonials",
+      "method": "POST",
+      "input": { "quote": "string, required", "name": "string, optional", "role": "string, optional", "company": "string, optional", "linkedin": "string, optional", "relationship": "string, optional" }
+    }
+  ],
+  "content": {
+    "llms": "https://mayanksonihq.com/llms.txt",
+    "sitemap": "https://mayanksonihq.com/sitemap-index.xml"
+  }
+}

@@ -1,0 +1,183 @@
+/* ============ Monochrome design system · mayanks.dev ============ */
+
+:root {
+  --bg: #ffffff;
+  --surface: #fafafa;
+  --text: #0a0a0a;
+  --muted: #666b74;
+  --hairline: #eaeaea;
+  --invert-bg: #0a0a0a;
+  --invert-text: #f5f5f5;
+  --invert-muted: #9a9fa8;
+  --invert-hairline: #2a2a2a;
+  --maxw: 1100px;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;
+}
+
+html.dark {
+  --bg: #0a0a0a;
+  --surface: #111111;
+  --text: #ededed;
+  --muted: #8a8f98;
+  --hairline: #222222;
+  --invert-bg: #f5f5f5;
+  --invert-text: #0a0a0a;
+  --invert-muted: #555b64;
+  --invert-hairline: #d8d8d8;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+/* the hidden attribute must always win over component display rules */
+[hidden] { display: none !important; }
+
+html {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body { font-size: 17px; line-height: 1.6; }
+
+/* hard guard: horizontal drift is impossible, on any viewport */
+html, body { overflow-x: clip; }
+
+img, svg, video { max-width: 100%; display: block; }
+
+::selection { background: var(--text); color: var(--bg); }
+
+a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-radius: 2px; }
+
+.wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+/* ---- type scale ---- */
+h1, h2, h3 { font-weight: 700; letter-spacing: -0.02em; line-height: 1.12; }
+.display { font-size: clamp(44px, 7.5vw, 72px); }
+h2 { font-size: clamp(24px, 3.2vw, 30px); }
+h3 { font-size: 20px; }
+.lede { font-size: clamp(20px, 2.6vw, 26px); font-weight: 500; letter-spacing: -0.01em; line-height: 1.3; }
+.muted { color: var(--muted); }
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.mono { font-family: var(--font-mono); font-size: 13px; }
+
+/* ---- buttons ---- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 10px 22px;
+  font: 500 15px/1 var(--font-sans);
+  border-radius: 4px; cursor: pointer;
+  text-decoration: none;
+  transition: opacity 120ms ease, background 120ms ease;
+}
+.btn-solid { background: var(--text); color: var(--bg); border: 1px solid var(--text); }
+.btn-solid:hover { opacity: 0.85; }
+.btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--hairline); }
+.btn-ghost:hover { border-color: var(--text); }
+
+.invert .btn-solid { background: var(--invert-text); color: var(--invert-bg); border-color: var(--invert-text); }
+.invert .btn-ghost { color: var(--invert-text); border-color: var(--invert-hairline); }
+.invert .btn-ghost:hover { border-color: var(--invert-text); }
+
+/* ---- chips ---- */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
+.chip {
+  font-family: var(--font-mono); font-size: 12px; color: var(--muted);
+  border: 1px solid var(--hairline); border-radius: 4px; padding: 4px 9px;
+}
+
+/* ---- sections ---- */
+section { padding: clamp(56px, 7vw, 84px) 0; border-top: 1px solid var(--hairline); }
+section.no-rule { border-top: 0; }
+section.slim { padding: clamp(40px, 5vw, 56px) 0; }
+
+/* ---- inverted band (Rolaa) ---- */
+.invert { background: var(--invert-bg); color: var(--invert-text); }
+.invert .label { color: var(--invert-muted); }
+.invert .muted { color: var(--invert-muted); }
+.invert .chip { border-color: var(--invert-hairline); color: var(--invert-muted); }
+
+/* ---- scroll reveal ---- */
+/* Initial hidden state only applies when JS is confirmed running (html.js),
+   so the site never renders blank if scripts fail. */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 550ms cubic-bezier(0.2, 0.65, 0.25, 1), transform 550ms cubic-bezier(0.2, 0.65, 0.25, 1);
+}
+.js .reveal.in { opacity: 1; transform: none; }
+
+/* staggered children: cards, rows and columns enter one after another */
+.js .reveal .stagger > * {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 550ms cubic-bezier(0.2, 0.65, 0.25, 1), transform 550ms cubic-bezier(0.2, 0.65, 0.25, 1);
+}
+.js .reveal.in .stagger > * { opacity: 1; transform: none; }
+.js .reveal.in .stagger > :nth-child(1) { transition-delay: 80ms; }
+.js .reveal.in .stagger > :nth-child(2) { transition-delay: 160ms; }
+.js .reveal.in .stagger > :nth-child(3) { transition-delay: 240ms; }
+.js .reveal.in .stagger > :nth-child(4) { transition-delay: 320ms; }
+.js .reveal.in .stagger > :nth-child(5) { transition-delay: 400ms; }
+.js .reveal.in .stagger > :nth-child(6) { transition-delay: 480ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  * { animation: none !important; transition: none !important; }
+}
+
+/* grid children may shrink below their content width; without this, wide
+   scroll-strips (pipelines) blow out their column and clip the whole section */
+.grid2 > *, .grid3 > *, .stories > *, .explain-grid > *, .hire-grid > *, .stagger > * { min-width: 0; }
+
+/* ---- pipeline diagram ---- */
+.pipeline { display: flex; flex-direction: column; gap: 10px; overflow-x: auto; padding-bottom: 4px; max-width: 100%; }
+.pipeline-row { display: flex; align-items: center; gap: 0; width: max-content; }
+.pipe-node {
+  font-family: var(--font-mono); font-size: 12px; white-space: nowrap;
+  border: 1px solid var(--hairline); color: var(--muted);
+  border-radius: 4px; padding: 6px 10px;
+}
+.pipe-node.key { border: 2px solid var(--text); color: var(--text); font-weight: 600; }
+.invert .pipe-node { border-color: var(--invert-hairline); color: var(--invert-muted); }
+.invert .pipe-node.key { border-color: var(--invert-text); color: var(--invert-text); }
+.pipe-arrow { color: var(--muted); font-family: var(--font-mono); font-size: 12px; padding: 0 8px; }
+.pipeline-note {
+  font-family: var(--font-mono); font-size: 12px; color: var(--muted);
+  border: 1px dashed var(--hairline); border-radius: 4px; padding: 6px 10px; width: max-content;
+}
+
+/* ---- forms ---- */
+input, textarea {
+  width: 100%; padding: 12px 14px;
+  font: 400 15px/1.4 var(--font-sans);
+  color: var(--text); background: var(--bg);
+  border: 1px solid var(--hairline); border-radius: 4px;
+}
+input:focus, textarea:focus { outline: none; border-color: var(--text); }
+label { font-size: 13px; font-weight: 500; }
+
+/* ---- utility ---- */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+@media (max-width: 780px) {
+  .grid2, .grid3 { grid-template-columns: 1fr; }
+}
+
+.hairline-top { border-top: 1px solid var(--hairline); }
+.narrow { max-width: 640px; }

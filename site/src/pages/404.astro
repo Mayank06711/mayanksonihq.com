@@ -1,0 +1,35 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="404 · Mayank Soni">
+  <Fragment slot="head">
+    <meta http-equiv="refresh" content="3;url=/" />
+  </Fragment>
+  <div class="wrap nf">
+    <p class="label">404</p>
+    <h1 class="display">Looks like you found something I haven't learned yet.</h1>
+    <p class="muted">This page doesn't exist. Give me a moment, I learn fast.</p>
+    <p class="mono muted">taking you home in <span id="nf-count">3</span>...</p>
+    <p><a class="btn btn-solid" href="/">Go home now</a></p>
+  </div>
+
+  <script>
+    const el = document.getElementById('nf-count');
+    let n = 3;
+    const t = setInterval(() => {
+      n -= 1;
+      if (el) el.textContent = String(Math.max(n, 0));
+      if (n <= 0) {
+        clearInterval(t);
+        window.location.href = '/';
+      }
+    }, 1000);
+  </script>
+</Layout>
+
+<style>
+  .nf { padding: 120px 24px; }
+  .nf .display { margin: 10px 0 14px; max-width: 720px; }
+  .nf .mono { margin-top: 18px; }
+  .nf .btn { margin-top: 20px; }
+</style>

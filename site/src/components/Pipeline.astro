@@ -1,0 +1,25 @@
+---
+// Line-art pipeline diagram: rows of nodes joined by arrows.
+// A row with a single string renders as a dashed annotation note.
+interface Props {
+  rows: string[][];
+  keyNode?: string;
+}
+const { rows, keyNode } = Astro.props;
+---
+<div class="pipeline" role="img" aria-label={rows.map((r) => r.join(' to ')).join('; ')}>
+  {rows.map((row) =>
+    row.length === 1 ? (
+      <div class="pipeline-note">{row[0]}</div>
+    ) : (
+      <div class="pipeline-row">
+        {row.map((node, i) => (
+          <>
+            {i > 0 && <span class="pipe-arrow" aria-hidden="true">→</span>}
+            <span class={`pipe-node${node === keyNode ? ' key' : ''}`}>{node}</span>
+          </>
+        ))}
+      </div>
+    )
+  )}
+</div>

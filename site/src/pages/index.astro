@@ -1,0 +1,402 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Pipeline from '../components/Pipeline.astro';
+import site from '../../../content/site.json';
+
+const { hero, credStrip, whatIDo, projectCards, stories, rolaa, about, beliefs, writing, officeHours, people, contact } = site;
+const links = site.meta.links;
+---
+<Layout>
+  <!-- 1 · HERO -->
+  <section class="no-rule hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="label">{hero.eyebrow}</p>
+        <h1 class="display">{hero.name}</h1>
+        <p class="lede">{hero.tagline}</p>
+        <p class="muted subline">{hero.subline}</p>
+        <div class="hero-ctas">
+          <a class="btn btn-solid" href={hero.ctaPrimary.href}>{hero.ctaPrimary.label}</a>
+          <a class="btn btn-ghost" href={hero.ctaSecondary.href}>{hero.ctaSecondary.label}</a>
+        </div>
+      </div>
+      <div class="hero-media">
+        <img
+          src="/img/mayank.jpeg"
+          alt="Mayank Soni"
+          width="413"
+          height="531"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </div>
+    </div>
+    <div class="cred hairline-top">
+      <div class="wrap mono cred-row">
+        {credStrip.map((c, i) => (
+          <>
+            {i > 0 && <span class="cred-sep" aria-hidden="true">|</span>}
+            <span>{c}</span>
+          </>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · WHAT I DO -->
+  <section class="reveal slim">
+    <div class="wrap grid3 stagger">
+      {whatIDo.map((p) => (
+        <div>
+          <h3>{p.k}</h3>
+          <p class="muted">{p.s}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 3 · PROJECTS -->
+  <section id="work" class="reveal">
+    <div class="wrap">
+      <p class="label">Things I've built</p>
+      <div class="grid2 cards stagger">
+        {projectCards.map((p) => (
+          <article class="card">
+            <h3>{p.name}</h3>
+            <p class="muted">{p.hook}</p>
+            <ul class="chips">
+              {p.chips.map((c) => <li class="chip">{c}</li>)}
+            </ul>
+            <p class="card-links">
+              <a href={`/projects/${p.slug}`}>case study</a>
+              <a href={p.repo}>code</a>
+              {p.live && <a href={p.live}>live</a>}
+            </p>
+          </article>
+        ))}
+      </div>
+      <p class="more-gh"><a href={links.github}>more on GitHub</a></p>
+    </div>
+  </section>
+
+  <!-- 4 · STORIES -->
+  <section class="reveal">
+    <div class="wrap">
+      <p class="label">Two stories from work</p>
+      <div class="stories stagger">
+        {stories.map((s) => (
+          <article class="story">
+            <h3>{s.title}</h3>
+            <p class="muted">{s.body}</p>
+            <p class="punchline">{s.punchline}</p>
+            <Pipeline rows={s.pipeline} keyNode={s.keyNode} />
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · ROLAA: collapsed band, expands in place -->
+  <section id="rolaa" class="invert rolaa reveal">
+    <div class="wrap">
+      <p class="label">{rolaa.label}</p>
+      <h2>{rolaa.heading}</h2>
+      <p class="rolaa-line">{rolaa.line}</p>
+      <button id="rolaa-toggle" class="btn btn-ghost" aria-expanded="false" aria-controls="rolaa-story">
+        {rolaa.cta} <span aria-hidden="true" class="chev">↓</span>
+      </button>
+      <div id="rolaa-story" class="rolaa-story" hidden>
+        <div class="grid2 rolaa-blocks">
+          {rolaa.blocks.map((b) => (
+            <div>
+              <p class="label">{b.label}</p>
+              <p set:html={b.text.replace(
+                rolaa.cofounder.name,
+                `<a href="${rolaa.cofounder.url}">${rolaa.cofounder.name}</a>`
+              )} />
+            </div>
+          ))}
+        </div>
+        <Pipeline rows={[["calendar", "bot", "pipeline", "intelligence", "integrations", "follow-ups"]]} keyNode="intelligence" />
+        <p class="rolaa-out"><a href={links.rolaa}>rolaa.ai</a> <span class="mono muted">still up</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · ABOUT -->
+  <section class="reveal">
+    <div class="wrap narrow">
+      <p class="label">About</p>
+      <p class="about-text">{about}</p>
+    </div>
+  </section>
+
+  <!-- 7 · BELIEFS -->
+  <section class="reveal">
+    <div class="wrap">
+      <p class="label">Three things I believe</p>
+      <div class="stagger">
+        {beliefs.map((b) => (
+          <div class="belief hairline-top">
+            <h3>{b.b}</h3>
+            <span class="mono muted">{b.r}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 · WRITING + OFFICE HOURS -->
+  <section id="writing" class="reveal">
+    <div class="wrap explain-grid stagger">
+      <div>
+        <p class="label">I explain things</p>
+        {writing.map((w) => (
+          <p class="writing-row">
+            <a href={w.url}>{w.title}</a>
+            <span class="mono muted">{w.date} · {w.source}</span>
+          </p>
+        ))}
+      </div>
+      <div class="office card">
+        <h3>{officeHours.heading}</h3>
+        <p class="muted">{officeHours.text}</p>
+        <a class="btn btn-solid" href={links.topmate}>{officeHours.cta}</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 · PEOPLE -->
+  <section class="reveal">
+    <div class="wrap">
+      <p class="label">{people.heading}</p>
+      <div class="people-marquee" aria-label="What people say">
+        <div class="marquee-track">
+          {[0, 1].map((copy) =>
+            people.seed.map((t) => (
+              <blockquote class="quote-card" aria-hidden={copy === 1 ? 'true' : undefined}>
+                <p>"{t.quote}"</p>
+                <footer>
+                  <span class="mono muted">{t.name} · {t.via}</span>
+                  {t.url && <a class="mono proof" href={t.url}>view post ↗</a>}
+                </footer>
+              </blockquote>
+            ))
+          )}
+        </div>
+      </div>
+      <p class="share-note"><a href="#contact">{people.invite}</a></p>
+    </div>
+  </section>
+
+  <!-- 10 · CONTACT -->
+  <section id="contact" class="reveal">
+    <div class="wrap">
+      <h2>{contact.heading}</h2>
+      <p class="muted contact-line">{contact.line}</p>
+
+      <div class="hire card">
+        <h3>Hire me</h3>
+        <p class="muted hire-line">{contact.hireLine}</p>
+        <div class="hire-grid">
+          <form id="contact-form" method="post" action="/api/contact">
+            <label for="cf-name">Name</label>
+            <input id="cf-name" name="name" required autocomplete="name" />
+            <label for="cf-email">Email</label>
+            <input id="cf-email" name="email" type="email" required autocomplete="email" />
+            <label for="cf-msg">Message</label>
+            <textarea id="cf-msg" name="message" rows="4" required></textarea>
+            <button class="btn btn-solid" type="submit">Send</button>
+            <p class="mono muted" id="cf-status" role="status"></p>
+          </form>
+          <div class="direct">
+            <p class="label">Direct</p>
+            <p><a href={`mailto:${site.meta.email}`}>{site.meta.email}</a></p>
+            <p><a href={links.linkedin}>LinkedIn</a></p>
+            <p><a href={links.topmate}>book a call</a></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="doors">
+        <a class="btn btn-ghost" id="door-collab" href="#contact">Collaborate</a>
+        <a class="btn btn-ghost" href={links.linkedin}>Connect</a>
+        <span class="sponsor-embed">
+          <iframe
+            src="https://github.com/sponsors/Mayank06711/button"
+            title="Sponsor Mayank06711 on GitHub"
+            height="32"
+            width="114"
+            loading="lazy"
+            style="border: 0; border-radius: 6px;"></iframe>
+        </span>
+      </div>
+
+      <p class="mono muted linkedin-line"><a href={links.linkedin}>{contact.linkedinLine}</a></p>
+    </div>
+  </section>
+
+  <script>
+    // Rolaa expand/collapse
+    const toggle = document.getElementById('rolaa-toggle');
+    const story = document.getElementById('rolaa-story');
+    toggle?.addEventListener('click', () => {
+      const open = story!.hidden;
+      story!.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.querySelector('.chev')!.textContent = open ? '↑' : '↓';
+      toggle.childNodes[0].textContent = open ? 'Collapse ' : 'Read the story ';
+    });
+
+    // Collaborate: same form, pre-labeled (mailto: fails on machines with no mail app)
+    document.getElementById('door-collab')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('cf-msg') as HTMLTextAreaElement;
+      if (msg && !msg.value) msg.value = 'Collaboration: ';
+      document.querySelector('.hire')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => (document.getElementById('cf-name') as HTMLInputElement)?.focus({ preventScroll: true }), 450);
+    });
+
+    // contact form: progressive enhancement over plain POST
+    const form = document.getElementById('contact-form') as HTMLFormElement | null;
+    form?.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const status = document.getElementById('cf-status')!;
+      const msgEl = document.getElementById('cf-msg') as HTMLTextAreaElement;
+      const real = (msgEl.value.match(/[\p{L}\p{N}]/gu) ?? []).length;
+      if (real < 30) {
+        status.textContent = `tell me a bit more: at least 30 letters (you have ${real})`;
+        msgEl.focus();
+        return;
+      }
+      status.textContent = 'sending...';
+      try {
+        const API = import.meta.env.PUBLIC_API_BASE ?? '';
+        const res = await fetch(`${API}/api/contact`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form).entries())),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        status.textContent = 'sent. I read everything that comes through here.';
+        form.reset();
+      } catch {
+        status.textContent = 'could not send right now. email me instead: hi@mayanksonihq.com';
+      }
+    });
+  </script>
+
+  <style>
+    /* hero */
+    .hero { padding-top: clamp(24px, 5vw, 56px); padding-bottom: 0; }
+    .hero-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 48px; align-items: center; padding-bottom: clamp(48px, 7vw, 88px); }
+    .display { margin: 10px 0 18px; }
+    .subline { margin-top: 12px; }
+    .hero-ctas { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+    .hero-media {
+      aspect-ratio: 3 / 4; border: 1px solid var(--hairline); border-radius: 6px;
+      background: var(--surface); overflow: hidden;
+    }
+    .hero-media img {
+      width: 100%; height: 100%; object-fit: cover;
+      filter: saturate(0.85);
+    }
+    .cred { padding: 14px 0; border-bottom: 1px solid var(--hairline); }
+    .cred-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; font-size: 12px; color: var(--muted); }
+    .cred-sep { color: var(--hairline); }
+
+    /* projects */
+    .cards { margin-top: 24px; }
+    .card { border: 1px solid var(--hairline); border-radius: 6px; padding: 24px; background: var(--surface); }
+    .card h3 { margin-bottom: 8px; }
+    .card .chips { margin: 14px 0; }
+    .card-links { display: flex; gap: 16px; font-size: 14px; }
+    .more-gh { margin-top: 20px; text-align: right; font-size: 14px; }
+
+    /* stories */
+    .stories { display: grid; gap: 40px; margin-top: 24px; }
+    .story h3 { margin-bottom: 8px; }
+    .punchline { font-weight: 600; margin: 10px 0 16px; }
+
+    /* rolaa */
+    .rolaa h2 { margin: 10px 0 8px; max-width: 640px; }
+    .rolaa-line { margin-bottom: 22px; color: var(--invert-muted); }
+    .rolaa-story { margin-top: 36px; display: grid; gap: 32px; }
+    .rolaa-blocks { gap: 28px 40px; }
+    .rolaa-blocks p { margin-top: 6px; font-size: 15px; line-height: 1.65; }
+    .rolaa-out { font-size: 14px; display: flex; gap: 10px; align-items: baseline; }
+
+    /* about */
+    .about-text { font-size: clamp(18px, 2.2vw, 21px); line-height: 1.6; margin-top: 12px; }
+
+    /* beliefs */
+    .belief { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding: 20px 0; margin-top: 12px; }
+    .belief h3 { font-size: clamp(17px, 2vw, 21px); }
+    .belief .mono { text-align: right; flex-shrink: 0; max-width: 45%; }
+
+    /* writing + office hours */
+    .explain-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 48px; align-items: start; }
+    .writing-row { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--hairline); font-size: 15px; }
+    .office h3 { margin-bottom: 8px; }
+    .office .btn { margin-top: 16px; }
+
+    /* people: continuous marquee of real LinkedIn posts */
+    .people-marquee { overflow: hidden; margin-top: 24px; }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 45s linear infinite;
+    }
+    .people-marquee:hover .marquee-track,
+    .people-marquee:focus-within .marquee-track { animation-play-state: paused; }
+    /* self-rendered quote cards: theme-perfect, never blank.
+       (LinkedIn iframes login-wall logged-out visitors; proof stays one click away.) */
+    .quote-card {
+      width: 380px;
+      margin-right: 24px;
+      padding: 26px;
+      background: var(--surface);
+      border: 1px solid var(--hairline); border-radius: 8px;
+      flex-shrink: 0;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+    }
+    .quote-card p { font-size: 15px; line-height: 1.7; }
+    .quote-card footer { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+    .quote-card .proof { color: var(--muted); width: max-content; }
+    .quote-card .proof:hover { color: var(--text); }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .marquee-track { animation: none; }
+      .people-marquee { overflow-x: auto; }
+    }
+    @media (max-width: 640px) {
+      .quote-card { width: 300px; padding: 20px; }
+    }
+    .share-note { margin-top: 18px; font-size: 14px; }
+
+    /* contact */
+    .contact-line { max-width: 560px; margin: 8px 0 28px; }
+    .hire { padding: 28px; }
+    .hire-line { font-size: 14px; margin-top: 4px; }
+    .hire-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 40px; margin-top: 14px; }
+    #contact-form { display: grid; gap: 10px; }
+    #contact-form .btn { justify-self: start; margin-top: 6px; }
+    .direct p { margin-top: 10px; font-size: 15px; }
+    .doors { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; align-items: center; }
+    .sponsor-embed { display: inline-flex; align-items: center; min-height: 44px; }
+    .linkedin-line { margin-top: 22px; font-size: 13px; }
+
+    @media (max-width: 780px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+      .hero-media { aspect-ratio: 4 / 5; }
+      .explain-grid { grid-template-columns: 1fr; }
+      .hire-grid { grid-template-columns: 1fr; }
+      .belief { flex-direction: column; gap: 6px; }
+      .belief .mono { text-align: left; max-width: 100%; }
+      .writing-row { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</Layout>

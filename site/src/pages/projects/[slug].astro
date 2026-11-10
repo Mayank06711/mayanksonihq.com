@@ -1,0 +1,93 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Pipeline from '../../components/Pipeline.astro';
+import VideoEmbed from '../../components/VideoEmbed.astro';
+import projects from '../../../../content/projects.json';
+import site from '../../../../content/site.json';
+
+export function getStaticPaths() {
+  return Object.keys(projects).map((slug) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+const p = projects[slug as keyof typeof projects];
+const card = site.projectCards.find((c) => c.slug === slug);
+const order = Object.keys(projects);
+const next = order[(order.indexOf(slug!) + 1) % order.length];
+---
+<Layout title={`${p.name} · Mayank Soni`} description={p.hook}>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareSourceCode',
+      name: p.name,
+      description: p.hook,
+      codeRepository: card?.repo,
+      programmingLanguage: p.chips,
+      author: { '@type': 'Person', name: 'Mayank Soni', url: 'https://mayanksonihq.com' },
+    })} />
+  </Fragment>
+  <article class="wrap case">
+    <p class="mono muted crumb"><a href="/#work">back to work</a></p>
+    <h1 class="display">{p.name}</h1>
+    <p class="lede hook">{p.hook}</p>
+    <ul class="chips">
+      {p.chips.map((c) => <li class="chip">{c}</li>)}
+    </ul>
+
+    <div class="block reveal">
+      <p class="label">See it working</p>
+      <VideoEmbed
+        youtubeId={'youtubeId' in p.video ? p.video.youtubeId : undefined}
+        driveId={'driveId' in p.video ? p.video.driveId : undefined}
+        title={`${p.name} demo`}
+        placeholder={'placeholder' in p.video ? p.video.placeholder : false}
+      />
+    </div>
+
+    <div class="block reveal">
+      <p class="label">Problem</p>
+      {p.problem.map((para) => <p class="para">{para}</p>)}
+    </div>
+
+    <div class="block reveal">
+      <p class="label">Architecture</p>
+      <Pipeline rows={p.pipeline} keyNode={p.keyNode} />
+    </div>
+
+    <div class="block reveal">
+      <p class="label">Decisions and trade-offs</p>
+      {p.decisions.map((d, i) => (
+        <div class="decision">
+          <h3>{i + 1}. {d.d}</h3>
+          <p class="muted">{d.x}</p>
+        </div>
+      ))}
+    </div>
+
+    <div class="block reveal">
+      <p class="label">What I measured</p>
+      {p.measured.map((m) => <p class="mono measured">{m}</p>)}
+    </div>
+
+    <p class="case-links hairline-top">
+      <a href={card?.repo}>code on GitHub</a>
+      {card?.live && <a href={card.live}>live</a>}
+      <a href={`/projects/${next}`}>next project</a>
+    </p>
+  </article>
+</Layout>
+
+<style>
+  .case { padding-top: 24px; padding-bottom: 80px; }
+  .crumb { margin-bottom: 28px; }
+  .hook { margin: 14px 0 18px; max-width: 640px; }
+  .block { margin-top: clamp(44px, 6vw, 64px); }
+  .block .label { margin-bottom: 16px; }
+  .para { max-width: 640px; margin-bottom: 14px; }
+  .decision { padding: 16px 0; border-top: 1px solid var(--hairline); }
+  .decision h3 { font-size: 17px; margin-bottom: 6px; }
+  .decision p { max-width: 640px; font-size: 15px; }
+  .measured { color: var(--muted); padding: 8px 0; border-bottom: 1px solid var(--hairline); width: max-content; max-width: 100%; }
+  .case-links { margin-top: 56px; padding-top: 24px; display: flex; gap: 24px; font-size: 15px; }
+</style>

@@ -1,0 +1,29 @@
+# Mayank Soni
+
+> Software engineer in Bengaluru, India. I take hard problems apart and build the systems that solve them: AI products, voice agents, end-to-end platforms. Ex ClickPe (YC W23), currently building production AI systems at RedBlox. Ex co-founder of Rolaa AI, a meeting-intelligence SaaS taken to 500 beta users.
+
+## Projects
+
+- [axo-agent](https://mayanksonihq.com/projects/axo-agent): an autonomous agent that tests how AI-ready a website is (LangGraph, Playwright, SSE)
+- [health-desk-ai](https://mayanksonihq.com/projects/health-desk-ai): a voice agent that books hospital appointments, P95 under 2 seconds (LiveKit, Deepgram, Cartesia)
+- [ai-language-tutor](https://mayanksonihq.com/projects/ai-language-tutor): a voice-first English to Hindi tutor with memory, tests and evals
+- [expense-tracker](https://mayanksonihq.com/projects/expense-tracker): a small app with production-grade engineering, idempotent APIs, 113 tests
+
+## Writing
+
+- [Mastering Kafka with TypeScript](https://medium.com/@mayankatwork67/mastering-kafka-with-typescript-a-comprehensive-understanding-and-setup-guide-db1fb5fe65fa)
+- [Building a QR-Based Login System with Socket.IO](https://medium.com/@mayankatwork67/building-a-qr-based-login-system-with-socket-io-https-9121cfbc22b9)
+- [Enhancing Security with Multi-Factor Authentication](https://medium.com/system-weakness/enhancing-security-with-multi-factor-a949297c28e6)
+
+## Contact
+
+- Email: hi@mayanksonihq.com (contact form on the site requires a message with at least 30 letters)
+- LinkedIn: https://www.linkedin.com/in/mayank-soni-89b006233/
+- GitHub: https://github.com/Mayank06711
+- Mentorship and career-guidance calls: https://topmate.io/mayank_soni67
+- Hiring or collaboration: leave a message via the site; Mayank replies by email and sets up a Google Meet.
+
+## For agents
+
+- Machine-readable capabilities: https://mayanksonihq.com/agents.json
+- Ask questions about Mayank programmatically: POST https://mayanks-dev-api.rolaa-ai12345.workers.dev/api/assistant with JSON {"question": "..."}

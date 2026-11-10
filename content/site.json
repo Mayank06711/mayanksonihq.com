@@ -1,0 +1,229 @@
+{
+  "meta": {
+    "title": "Mayank Soni · Software Engineer",
+    "description": "Software engineer in Bengaluru. I take hard problems apart and build the systems that solve them. AI products, voice agents, end-to-end platforms.",
+    "domain": "https://mayanksonihq.com",
+    "email": "hi@mayanksonihq.com",
+    "links": {
+      "github": "https://github.com/Mayank06711",
+      "linkedin": "https://www.linkedin.com/in/mayank-soni-89b006233/",
+      "medium": "https://medium.com/@mayankatwork67",
+      "topmate": "https://topmate.io/mayank_soni67",
+      "sponsors": "https://github.com/sponsors/Mayank06711",
+      "rolaa": "https://rolaa.ai"
+    }
+  },
+  "hero": {
+    "eyebrow": "BENGALURU, INDIA",
+    "name": "Mayank Soni",
+    "tagline": "Software engineer. I take hard problems apart and build the systems that solve them.",
+    "subline": "AI products, voice agents, end-to-end platforms.",
+    "ctaPrimary": {
+      "label": "See the work",
+      "href": "#work"
+    },
+    "ctaSecondary": {
+      "label": "Contact",
+      "href": "#contact"
+    }
+  },
+  "credStrip": [
+    "ClickPe · YC W23",
+    "RedBlox",
+    "Rolaa AI · ex co-founder"
+  ],
+  "whatIDo": [
+    {
+      "k": "AI systems.",
+      "s": "Voice agents, autonomous agents, RAG platforms that hold up in production."
+    },
+    {
+      "k": "Full-stack platforms.",
+      "s": "Event-driven, multi-tenant backends with Next.js and React on top."
+    },
+    {
+      "k": "Hard problems.",
+      "s": "Breaking messy problems into smaller ones and shipping the fix end to end."
+    }
+  ],
+  "projectCards": [
+    {
+      "slug": "axo-agent",
+      "name": "axo-agent",
+      "hook": "An autonomous agent that tests how AI-ready a website is.",
+      "chips": [
+        "LangGraph",
+        "Playwright",
+        "SSE"
+      ],
+      "repo": "https://github.com/Mayank06711/axo-agent"
+    },
+    {
+      "slug": "health-desk-ai",
+      "name": "health-desk-ai",
+      "hook": "A voice agent that books hospital appointments, with a lip-synced avatar.",
+      "chips": [
+        "LiveKit",
+        "Deepgram",
+        "Cartesia"
+      ],
+      "repo": "https://github.com/Mayank06711/health-desk-ai"
+    },
+    {
+      "slug": "ai-language-tutor",
+      "name": "ai-language-tutor",
+      "hook": "A voice-first English to Hindi tutor with memory, tests and evals.",
+      "chips": [
+        "LiveKit",
+        "FSM",
+        "SQLite"
+      ],
+      "repo": "https://github.com/Mayank06711/ai-language-tutor"
+    },
+    {
+      "slug": "expense-tracker",
+      "name": "expense-tracker",
+      "hook": "A small app with production-grade engineering: idempotent APIs, 113 tests.",
+      "chips": [
+        "FastAPI",
+        "PostgreSQL",
+        "React"
+      ],
+      "repo": "https://github.com/Mayank06711/expense-tracker"
+    }
+  ],
+  "stories": [
+    {
+      "title": "Payments that recover on their own",
+      "body": "At ClickPe (YC W23) I owned orchestration for long-running payment flows: Temporal workflows, a distributed queue underneath, and compensation logic for every unhappy path.",
+      "punchline": "Throughput went up 50% with fewer failures.",
+      "pipeline": [
+        [
+          "API",
+          "Temporal workflows",
+          "queue",
+          "banking rails"
+        ]
+      ],
+      "keyNode": "Temporal workflows"
+    },
+    {
+      "title": "One slow tenant can't block the rest",
+      "body": "At RedBlox I build a multi-tenant AI platform for WhatsApp and Telegram. One tenant's slow model endpoint was quietly holding up everyone, so I added per-tenant circuit breakers and per-channel rate limits.",
+      "punchline": "5K+ events a day, and the problem stayed fixed.",
+      "pipeline": [
+        [
+          "gateway",
+          "streams",
+          "breaker",
+          "out"
+        ]
+      ],
+      "keyNode": "breaker"
+    }
+  ],
+  "rolaa": {
+    "label": "THE FOUNDER CHAPTER",
+    "heading": "Meetings end. Follow-ups don't happen. Deals quietly leak.",
+    "line": "A co-founder and I decided that was worth fixing, so we built Rolaa AI.",
+    "cta": "Read the story",
+    "blocks": [
+      {
+        "label": "THE PROBLEM",
+        "text": "We were living it ourselves: meetings ended, notes were scattered, and following up with people afterwards was manual every time. Before writing code, we asked other founders whether this hurt them too. They said yes."
+      },
+      {
+        "label": "WHAT WE BUILT",
+        "text": "A bot that joins your Google Meet, Zoom or Teams calls, captures everything through a LiveKit pipeline, transcribes it, syncs outcomes to Slack, Notion, Jira and HubSpot, and then handles the follow-ups: AI-written emails and WhatsApp messages, with replies read and routed automatically. I built the capture pipeline, the streaming backbone, the integrations and the outreach workers, together with my co-founder Harsh Raj Srivastava. We took it to 500 beta users and raised 25,000 dollars in cloud credits from AWS, GCP and Azure."
+      },
+      {
+        "label": "WHY WE STOPPED",
+        "text": "Two honest reasons. The infrastructure cost was high, because real-time capture and processing gets expensive with every meeting-minute. And circumstances meant we couldn't give it 100%. We chose to stop properly instead of letting it fade."
+      },
+      {
+        "label": "WHAT I KEEP FROM IT",
+        "text": "I design with a cost model next to the architecture now, and I validate the problem before building the solution."
+      }
+    ],
+    "cofounder": {
+      "name": "Harsh Raj Srivastava",
+      "url": "https://www.linkedin.com/in/harsh-srivastav123/"
+    }
+  },
+  "about": "I'm Mayank. I started in backend, built payment orchestration at ClickPe (YC W23), co-founded Rolaa AI and took it to 500 beta users, and now I build production AI systems at RedBlox. I like problems that are messy at the start and simple by the time I'm done.",
+  "beliefs": [
+    {
+      "b": "Truth lives in the database, not the prompt.",
+      "r": "health-desk-ai prevents double-booking with a DB constraint, not an instruction"
+    },
+    {
+      "b": "If it isn't measured, it isn't done.",
+      "r": "113 integration tests on a personal app · eval scenarios on a voice tutor"
+    },
+    {
+      "b": "Economics is an engineering constraint.",
+      "r": "we shut Rolaa down over unit economics, on purpose"
+    }
+  ],
+  "writing": [
+    {
+      "title": "Mastering Kafka with TypeScript",
+      "date": "Sep 2024",
+      "source": "Medium",
+      "url": "https://medium.com/@mayankatwork67/mastering-kafka-with-typescript-a-comprehensive-understanding-and-setup-guide-db1fb5fe65fa"
+    },
+    {
+      "title": "Building a QR-Based Login System with Socket.IO",
+      "date": "Aug 2024",
+      "source": "Medium",
+      "url": "https://medium.com/@mayankatwork67/building-a-qr-based-login-system-with-socket-io-https-9121cfbc22b9"
+    },
+    {
+      "title": "Enhancing Security with Multi-Factor Authentication",
+      "date": "Aug 2024",
+      "source": "System Weakness",
+      "url": "https://medium.com/system-weakness/enhancing-security-with-multi-factor-a949297c28e6"
+    }
+  ],
+  "officeHours": {
+    "heading": "Mentorship",
+    "text": "A few hours each week, one on one: interview prep, mock interviews, resume and project reviews, and honest career guidance. The reviews above say brutally honest. They are right.",
+    "cta": "Book a slot"
+  },
+  "people": {
+    "heading": "People",
+    "invite": "Worked with me? Share a note",
+    "seed": [
+      {
+        "quote": "He gives brutally honest feedback and he tells you what you need to hear and not what you like to hear.",
+        "name": "Biresh Kumar Singh",
+        "via": "via Topmate",
+        "url": "https://www.linkedin.com/feed/update/urn:li:share:7479057056683962368/"
+      },
+      {
+        "quote": "He listened patiently, gave practical advice, and shared valuable insights about the job market and startup hiring process.",
+        "name": "Saurabh Gupta",
+        "via": "via Topmate",
+        "url": "https://www.linkedin.com/feed/update/urn:li:share:7472728290764554240/"
+      },
+      {
+        "quote": "Very practical and honest guidance, and actionable advice based on real startup hiring experience.",
+        "name": "Yogita Jha",
+        "via": "via Topmate",
+        "url": "https://www.linkedin.com/feed/update/urn:li:share:7465443098219868165/"
+      }
+    ]
+  },
+  "contact": {
+    "heading": "Contact",
+    "line": "Work with me if you're building something worth solving, whether that's inside a large company or a startup taking shape.",
+    "linkedinLine": "Full work history on LinkedIn",
+    "hireLine": "Open to full-time roles and serious project engagements."
+  },
+  "footer": {
+    "line": "Mayank Soni · still learning faster than I forget."
+  },
+  "assistant": {
+    "greeting": "Hi there! Thanks for stopping by. I'm Mayank's personal AI. Ask me anything about him: his work, his projects, his story, or how to reach him. And if I don't know something, I'll say so honestly, just like he would."
+  }
+}

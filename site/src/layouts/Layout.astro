@@ -1,0 +1,282 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '../styles/global.css';
+import site from '../../../content/site.json';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title = site.meta.title, description = site.meta.description } = Astro.props;
+const links = site.meta.links;
+
+// JSON-LD: Person + WebSite, so search engines and AI agents can read who this is
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${site.meta.domain}/#mayank`,
+      name: 'Mayank Soni',
+      jobTitle: 'Software Engineer',
+      description: site.meta.description,
+      url: site.meta.domain,
+      image: `${site.meta.domain}/img/mayank.jpeg`,
+      email: `mailto:${site.meta.email}`,
+      address: { '@type': 'PostalAddress', addressLocality: 'Bengaluru', addressCountry: 'IN' },
+      sameAs: [links.github, links.linkedin, links.medium, links.topmate],
+      knowsAbout: [
+        'AI systems', 'voice agents', 'autonomous agents', 'RAG',
+        'event-driven architecture', 'LiveKit', 'LangGraph', 'Python', 'TypeScript', 'Next.js',
+      ],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${site.meta.domain}/#site`,
+      name: 'Mayank Soni',
+      url: site.meta.domain,
+      description: site.meta.description,
+      author: { '@id': `${site.meta.domain}/#mayank` },
+    },
+  ],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+    <slot name="head" />
+    <script is:inline>
+      // mark JS as alive (reveal animations only hide content under html.js)
+      document.documentElement.classList.add('js');
+      // theme: LIGHT by default for everyone; dark only if the visitor chose it
+      if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+    </script>
+  </head>
+  <body>
+    <header class="nav wrap">
+      <a href="/" class="mono monogram" aria-label="Mayank Soni, home">MS</a>
+      <nav aria-label="Main">
+        <a href="/#work">work</a>
+        <a href="/#writing">writing</a>
+        <a href="/#contact">contact</a>
+        <button id="theme-toggle" aria-label="Toggle dark mode" title="Toggle theme">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main id="top">
+      <slot />
+    </main>
+
+    <footer class="hairline-top">
+      <div class="wrap footer-row">
+        <span class="muted">{site.footer.line}</span>
+        <span class="footer-links">
+          <a href={links.github}>GitHub</a>
+          <a href={links.linkedin}>LinkedIn</a>
+          <a href={links.medium}>Medium</a>
+          <a href={links.topmate}>Topmate</a>
+        </span>
+      </div>
+    </footer>
+
+    <button id="ask-launcher" class="mono" aria-label="Ask the site assistant">ask</button>
+    <div id="ask-panel" hidden>
+      <div class="ask-head">
+        <span class="label">site assistant</span>
+        <button id="ask-close" aria-label="Close assistant">×</button>
+      </div>
+      <div id="ask-messages"><p class="ask-msg ask-bot">{site.assistant.greeting}</p></div>
+      <form id="ask-form">
+        <input id="ask-input" type="text" placeholder="Ask about Mayank's work" autocomplete="off" />
+      </form>
+    </div>
+
+    <script>
+      // theme toggle
+      document.getElementById('theme-toggle')?.addEventListener('click', () => {
+        const el = document.documentElement;
+        el.classList.toggle('dark');
+        localStorage.setItem('theme', el.classList.contains('dark') ? 'dark' : 'light');
+      });
+
+      // scroll reveal: once, gentle, disabled for reduced motion
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const targets = document.querySelectorAll('.reveal');
+      if (reduced || !('IntersectionObserver' in window)) {
+        targets.forEach((t) => t.classList.add('in'));
+      } else {
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+          }
+        }, { threshold: 0.1, rootMargin: '0px 0px -8% 0px' });
+        targets.forEach((t) => io.observe(t));
+      }
+
+      // assistant panel: Q&A + guided message-taking (fills the contact form for the user)
+      const launcher = document.getElementById('ask-launcher');
+      const panel = document.getElementById('ask-panel');
+      const messages = document.getElementById('ask-messages');
+      const API = import.meta.env.PUBLIC_API_BASE ?? '';
+      launcher?.addEventListener('click', () => { panel!.hidden = false; launcher!.hidden = true; document.getElementById('ask-input')?.focus(); });
+      document.getElementById('ask-close')?.addEventListener('click', () => { panel!.hidden = true; launcher!.hidden = false; });
+      const scrollChat = () => messages!.scrollTo({ top: messages!.scrollHeight, behavior: 'smooth' });
+      const say = (text: string, who: 'bot' | 'user') => {
+        const p = document.createElement('p');
+        p.className = `ask-msg ask-${who}`;
+        // linkify https URLs safely: anchors are built as DOM nodes, never injected HTML
+        text.split(/(https?:\/\/[^\s]+)/g).forEach((part) => {
+          const m = part.match(/^(https?:\/\/[^\s]+?)([.,!?)]*)$/);
+          if (m && /^https?:\/\//.test(part)) {
+            const a = document.createElement('a');
+            a.href = m[1];
+            a.textContent = m[1].replace(/^https?:\/\/(www\.)?/, '');
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            p.appendChild(a);
+            if (m[2]) p.appendChild(document.createTextNode(m[2]));
+          } else {
+            p.appendChild(document.createTextNode(part));
+          }
+        });
+        messages!.appendChild(p);
+        scrollChat();
+      };
+
+      // guided flow state
+      const flow: { step: null | 'name' | 'email' | 'message'; name?: string; email?: string } = { step: null };
+      const realLen = (s: string) => (s.match(/[\p{L}\p{N}]/gu) ?? []).length;
+      const CONTACT_RE = /\b(leave (him )?a message|send (him )?a message|contact him|reach (out|him)|hire him|work with him|talk to (him|mayank)|get in touch)\b/i;
+      const startFlow = () => {
+        flow.step = 'name';
+        say("Happy to help with that. I'll take a message for Mayank right here, he reads everything. First, what's your name? (type cancel anytime to stop)", 'bot');
+      };
+      async function handleFlow(q: string) {
+        if (/^cancel$/i.test(q)) {
+          flow.step = null;
+          say('No problem, cancelled. Ask me anything else about Mayank.', 'bot');
+          return;
+        }
+        if (flow.step === 'name') {
+          if (q.length < 2) { say('A real name helps Mayank reply properly. What should he call you?', 'bot'); return; }
+          flow.name = q;
+          flow.step = 'email';
+          say(`Thanks ${q}. What's the best email for Mayank to reply to?`, 'bot');
+        } else if (flow.step === 'email') {
+          if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(q)) { say("That doesn't look like a valid email. Try again?", 'bot'); return; }
+          flow.email = q;
+          flow.step = 'message';
+          say('Got it. Now the message itself: what would you like to tell Mayank? A few sentences (at least 30 letters) so he has real context.', 'bot');
+        } else if (flow.step === 'message') {
+          const n = realLen(q);
+          if (n < 30) { say(`A little more detail helps, at least 30 letters and you have ${n}. What's this about?`, 'bot'); return; }
+          say('Sending...', 'bot');
+          try {
+            const res = await fetch(`${API}/api/contact`, {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ name: flow.name, email: flow.email, message: q, kind: 'assistant' }),
+            });
+            if (!res.ok) throw new Error(String(res.status));
+            say(`Done, your message is with Mayank. He'll reply to ${flow.email}.`, 'bot');
+          } catch {
+            say(`I couldn't send that right now. Please email Mayank directly: hi@mayanksonihq.com`, 'bot');
+          }
+          flow.step = null;
+        }
+      }
+
+      document.getElementById('ask-form')?.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const input = document.getElementById('ask-input') as HTMLInputElement;
+        const q = input.value.trim();
+        if (!q) return;
+        say(q, 'user');
+        input.value = '';
+        if (flow.step) { await handleFlow(q); return; }
+        if (CONTACT_RE.test(q)) { startFlow(); return; }
+        try {
+          const res = await fetch(`${API}/api/assistant`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ question: q }),
+          });
+          if (!res.ok) throw new Error(String(res.status));
+          const data = await res.json();
+          // the model signals contact intent itself; the chat switches to message-taking
+          if (String(data.answer).includes('[[TAKE_MESSAGE]]')) { startFlow(); return; }
+          say(data.answer, 'bot');
+        } catch {
+          say("I can't reach my backend right now. Email Mayank directly: hi@mayanksonihq.com", 'bot');
+        }
+      });
+    </script>
+
+    <style>
+      .nav {
+        display: flex; align-items: center; justify-content: space-between;
+        padding-top: 20px; padding-bottom: 20px;
+      }
+      .monogram { font-weight: 700; text-decoration: none; font-size: 15px; letter-spacing: 0.06em; }
+      .nav nav { display: flex; align-items: center; gap: 22px; }
+      .nav nav a { font-size: 14px; color: var(--muted); text-decoration: none; }
+      .nav nav a:hover { color: var(--text); text-decoration: underline; }
+      #theme-toggle {
+        background: none; border: 1px solid var(--hairline); border-radius: 4px;
+        color: var(--muted); width: 32px; height: 32px; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      #theme-toggle:hover { color: var(--text); border-color: var(--text); }
+
+      .footer-row {
+        display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between;
+        padding-top: 28px; padding-bottom: 36px; font-size: 14px;
+      }
+      .footer-links { display: flex; gap: 16px; }
+      .footer-links a { color: var(--muted); }
+      .footer-links a:hover { color: var(--text); }
+
+      #ask-launcher {
+        position: fixed; right: 20px; bottom: 20px; z-index: 50;
+        width: 52px; height: 52px; border-radius: 50%;
+        background: var(--text); color: var(--bg); border: none;
+        font-size: 13px; cursor: pointer;
+      }
+      #ask-panel {
+        position: fixed; right: 20px; bottom: 20px; z-index: 60;
+        width: min(360px, calc(100vw - 40px));
+        background: var(--bg); border: 1px solid var(--hairline); border-radius: 8px;
+        box-shadow: 0 1px 0 var(--hairline);
+        display: flex; flex-direction: column;
+      }
+      .ask-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--hairline); }
+      #ask-close { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; }
+      #ask-messages { max-height: 320px; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+      :global(.ask-msg) { font-size: 14px; line-height: 1.5; padding: 8px 12px; border-radius: 6px; max-width: 90%; }
+      :global(.ask-bot) { background: var(--surface); border: 1px solid var(--hairline); align-self: flex-start; }
+      :global(.ask-bot a) { color: inherit; text-decoration: underline; text-underline-offset: 2px; word-break: break-all; }
+      :global(.ask-user) { background: var(--text); color: var(--bg); align-self: flex-end; }
+      #ask-form { border-top: 1px solid var(--hairline); padding: 10px; }
+      #ask-form input { border: none; padding: 8px 6px; }
+      #ask-form input:focus { border: none; }
+
+      @media (max-width: 640px) {
+        .nav nav { gap: 14px; }
+        .nav nav a { font-size: 13px; }
+      }
+    </style>
+  </body>
+</html>

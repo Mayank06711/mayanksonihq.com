@@ -1,0 +1,231 @@
+{
+  "axo-agent": {
+    "name": "axo-agent",
+    "hook": "An autonomous agent that tests how AI-ready a website is.",
+    "chips": [
+      "LangGraph",
+      "Playwright",
+      "FastAPI",
+      "Redis",
+      "SSE",
+      "React"
+    ],
+    "video": {
+      "driveId": "1uLCYfex7XqzmICaCPpqdKYLbS-6t5wqt"
+    },
+    "problem": [
+      "AI agents are becoming real visitors: they browse sites, read docs, and try to complete whatever task their user gave them. Most websites have no idea how well they handle that, and the emerging standards for it (llms.txt, agents.json, structured data) are invisible unless you go looking.",
+      "axo-agent answers with a real AI, not a checklist. A reasoning agent is dropped onto your site with a goal and figures the rest out on its own: it reads the page, decides where to click, hits dead ends, backtracks, and keeps going until it succeeds or gives up. Finding pricing, docs and contact are the scored tasks today, but nothing is scripted; give the agent any goal and it will hunt for it the way an AI assistant would for its user."
+    ],
+    "pipeline": [
+      [
+        "URL",
+        "task planner",
+        "ReAct agent + browser",
+        "score"
+      ],
+      [
+        "deterministic checks: robots AI rules · llms.txt · JSON-LD · meta/OG · agents.json · HTTPS"
+      ]
+    ],
+    "keyNode": "ReAct agent + browser",
+    "decisions": [
+      {
+        "d": "A reasoning agent, not a simulator.",
+        "x": "A LangGraph ReAct agent drives a headless browser in a plan, act, observe, re-plan loop, the same loop a human tester runs. Its task performance is 60% of the score, and every decision it makes streams to your screen live."
+      },
+      {
+        "d": "Deterministic checks run in parallel, not in the prompt.",
+        "x": "Six standards checks are plain code with fixed scoring, so the same site always gets the same baseline. The LLM never grades what a parser can verify."
+      },
+      {
+        "d": "Everything streams live.",
+        "x": "Redis pub/sub pushes every agent step over SSE to the browser, so you watch the agent think instead of staring at a spinner."
+      }
+    ],
+    "measured": [
+      "6 deterministic checks · 40% of score",
+      "agent task completion · 60% of score",
+      "live event stream over SSE"
+    ]
+  },
+  "health-desk-ai": {
+    "name": "health-desk-ai",
+    "hook": "A voice agent that books hospital appointments, with a lip-synced avatar.",
+    "chips": [
+      "LiveKit",
+      "Deepgram",
+      "Cartesia",
+      "Gemini",
+      "PostgreSQL",
+      "Simli"
+    ],
+    "video": {
+      "driveId": "1oZf-NfuX99ZItb1IUM1C4FUihszhd9sA"
+    },
+    "problem": [
+      "Hospital front desks answer the same calls all day: book, cancel, reschedule. A voice agent can take that load, but only if it behaves like a careful receptionist rather than a chatbot with a microphone.",
+      "Hallucination in voice is a different problem than in chat. In chat, a user scrolls past a wrong answer. In voice, a patient hears that their appointment is booked for Monday and believes it. So this build treats correctness and timing as architecture problems, not prompt problems."
+    ],
+    "pipeline": [
+      [
+        "browser",
+        "WebRTC",
+        "agent worker",
+        "PostgreSQL"
+      ],
+      [
+        "inside the worker: VAD",
+        "STT",
+        "turn detector",
+        "LLM + tools",
+        "TTS",
+        "avatar"
+      ]
+    ],
+    "keyNode": "LLM + tools",
+    "decisions": [
+      {
+        "d": "Turn detection has two layers, and most builds only use one.",
+        "x": "Silero VAD runs every 32ms but only says that silence happened. A transformer end-of-utterance model reads the actual transcript and predicts whether the sentence is semantically complete: I want to book for, followed by a pause, is not done. 10% completeness means keep waiting, 95% means respond now."
+      },
+      {
+        "d": "Endpointing that adapts to each speaker.",
+        "x": "The silence timer after VAD uses an exponential moving average of the callers speaking pattern. A fast talker gets about a 300ms delay, a slow talker up to 2.5s, and the same agent adapts in real time. This dropped P95 response time from around 4 seconds to under 2."
+      },
+      {
+        "d": "Nothing waits for anything.",
+        "x": "STT streams interim results while the caller is still speaking, the LLM starts generating before the turn is confirmed, and TTS synthesizes sentence one while the LLM writes sentence three. Pipeline latency approaches the maximum of the three stages, not their sum. P95 matters more than average: if 5% of callers wait 6 seconds, the product is broken."
+      },
+      {
+        "d": "Double-booking prevented at the database, not the prompt.",
+        "x": "A UNIQUE constraint on slots plus an availability check in the service layer. The model can be wrong; the database cannot."
+      },
+      {
+        "d": "Tool-gated answers, streamed to the screen.",
+        "x": "The agent never states availability from memory: every fact is a tool call against real database rows. Each tool publishes structured JSON status over the same WebRTC data channel as the audio, so the frontend shows what the agent is doing while it does it."
+      },
+      {
+        "d": "Provider-agnostic by design.",
+        "x": "The LLM sits behind a factory: three environment variables switch providers. This came from a real bottleneck, ten concurrent calls on one API key made P95 jump to 8 seconds. A rolling context window keeps every prompt under 8K tokens."
+      }
+    ],
+    "measured": [
+      "P95 response under 2 seconds, down from about 4",
+      "7 database-gated tools",
+      "rolling context under 8K tokens",
+      "false-interruption recovery"
+    ]
+  },
+  "ai-language-tutor": {
+    "name": "ai-language-tutor",
+    "hook": "A voice-first English to Hindi tutor with memory, tests and evals.",
+    "chips": [
+      "LiveKit",
+      "Deepgram",
+      "Cartesia",
+      "FSM",
+      "SQLite"
+    ],
+    "video": {
+      "driveId": "1MK7etkTbPNgy-OR7n2CEhQuyS1o9l9FS"
+    },
+    "problem": [
+      "Teaching is a harder conversation than answering. A receptionist agent completes a task and hangs up. A tutor has to run a lesson plan, switch between teaching, quizzing and clearing doubts, notice what you got wrong, and still remember it next week.",
+      "And the learner makes it harder: someone learning Hindi mixes Hindi and English in the same sentence. This build treats lesson structure, memory and bilingual speech as the core design problems, and then does the part most voice demos skip entirely: it tests the conversation."
+    ],
+    "pipeline": [
+      [
+        "mic",
+        "STT",
+        "lesson FSM",
+        "LLM",
+        "TTS",
+        "speaker"
+      ],
+      [
+        "SQLite: learner memory · progress · session history"
+      ]
+    ],
+    "keyNode": "lesson FSM",
+    "decisions": [
+      {
+        "d": "The FSM owns the lesson, and every state has its own system prompt.",
+        "x": "Five states decide what happens next; prompts.py gives each state its own instructions. The model is free to be natural inside a state but cannot wander off-curriculum, because curriculum is code, not vibes."
+      },
+      {
+        "d": "Four modes, one agent.",
+        "x": "Teaching, Quiz, Conversation Practice and Doubt Resolution are separate handlers behind function tools. Ask a doubt mid-quiz and the agent switches mode, answers, and returns to the quiz where it left off."
+      },
+      {
+        "d": "Two kinds of memory, on purpose.",
+        "x": "Short-term memory lives in-process for the session; long-term memory lives in SQLite across sessions. The next lesson starts from what you struggled with, not from scratch. Continuity is the product."
+      },
+      {
+        "d": "How do you test a conversation?",
+        "x": "Split it. The deterministic parts get unit tests: 8 for FSM transitions, 10 for curriculum structure, 12 for memory. The conversation itself gets 7 scripted eval scenarios that drive the whole pipeline like a learner would. Every turn is logged as structured JSON, so a bad session can be replayed."
+      },
+      {
+        "d": "The cost of a lesson is written down.",
+        "x": "A technical write-up documents latency measurements and per-session cost analysis before any talk of scaling. I shut a startup down over unit economics once; now I price systems while they are still small."
+      }
+    ],
+    "measured": [
+      "30 unit tests: 8 FSM, 10 curriculum, 12 memory",
+      "7 scripted eval scenarios",
+      "per-turn structured JSON logs",
+      "written latency and cost analysis per session"
+    ]
+  },
+  "expense-tracker": {
+    "name": "expense-tracker",
+    "hook": "A small app with production-grade engineering: idempotent APIs, 113 tests.",
+    "chips": [
+      "FastAPI",
+      "SQLAlchemy",
+      "PostgreSQL",
+      "React",
+      "Docker",
+      "Nginx"
+    ],
+    "video": {
+      "placeholder": true,
+      "youtubeId": "aqz-KE-bpKQ"
+    },
+    "problem": [
+      "An expense tracker is a deliberately boring domain. That's the point: with nothing novel to hide behind, the engineering is the product.",
+      "Every practice here is one I use on production systems that move real money: requests that survive flaky networks and double-clicks, money that cannot drift by a single paisa, and logs that can replay any bug report exactly."
+    ],
+    "pipeline": [
+      [
+        "React",
+        "FastAPI",
+        "service layer",
+        "PostgreSQL"
+      ],
+      [
+        "idempotency keys · request tracing · integer money"
+      ]
+    ],
+    "keyNode": "service layer",
+    "decisions": [
+      {
+        "d": "Idempotent creation with client-generated UUIDs.",
+        "x": "The client generates a UUID per submission. Double-click the button or let a laggy network retry the request, and the primary key catches it: the server returns the same expense with an X-Idempotent-Replayed header, never a duplicate."
+      },
+      {
+        "d": "Money as integer paisa.",
+        "x": "No floats near currency, ever. Formatting is the frontend's job."
+      },
+      {
+        "d": "Trace every request.",
+        "x": "X-Request-ID flows through logs end to end, so any bug report can be replayed against exactly what happened."
+      }
+    ],
+    "measured": [
+      "113 integration tests",
+      "one-script EC2 deploy with TLS, built and operated by me",
+      "multi-stage Docker build"
+    ]
+  }
+}
