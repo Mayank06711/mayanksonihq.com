@@ -7,6 +7,8 @@ type Bindings = {
   DB: D1Database;
   AI: Ai;
   ADMIN_TOKEN: string;
+  TURNSTILE_SECRET: string;     // Worker secret, never in git
+  TURNSTILE_HOSTNAMES: string;  // comma list; a leading "." allows any subdomain
 };
 
 const app = new Hono<{ Bindings: Bindings }>();
@@ -92,6 +94,55 @@ function substantiveLength(s: string): number {
   return (s.match(/[\p{L}\p{N}]/gu) ?? []).length;
 }
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Cloudflare Turnstile siteverify. Fails closed on any error.
+// Checks success, the expected action, and that the page that ran the
+// challenge is one of ours. Cloudflare's testing secret (local dev only)
+// returns no action, so the action check is skipped only for that.
+async function verifyTurnstile(c: any, token: unknown, action: string): Promise<boolean> {
+  const allowed = String(c.env.TURNSTILE_HOSTNAMES ?? '')
+    .split(',')
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean);
+  if (typeof token !== 'string' || !token || token.length > 2048 || !allowed.length || !c.env.TURNSTILE_SECRET) {
+    return false;
+  }
+  let r: { success?: boolean; action?: string; hostname?: string; metadata?: { result_with_testing_key?: boolean } };
+  try {
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      signal: AbortSignal.timeout(10_000),
+      body: new URLSearchParams({
+        secret: c.env.TURNSTILE_SECRET,
+        response: token,
+        remoteip: c.req.header('cf-connecting-ip') ?? '',
+      }),
+    });
+    if (!res.ok) return false;
+    r = await res.json();
+  } catch {
+    return false;
+  }
+  if (r.success !== true) return false;
+  if (r.metadata?.result_with_testing_key !== true && r.action !== action) return false;
+  const host = (r.hostname ?? '').toLowerCase();
+  return allowed.some((h) => (h.startsWith('.') ? host.endsWith(h) : host === h));
+}
+
+// one thumbs-up per visitor: a hash of IP + browser, never the raw IP
+async function visitorId(c: any): Promise<string> {
+  const raw = `${c.req.header('cf-connecting-ip') ?? ''}|${c.req.header('user-agent') ?? ''}|mayanksonihq-thumbsup`;
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function thumbsCount(db: D1Database): Promise<number> {
+  const row = await db.prepare('SELECT COUNT(*) AS n FROM thumbsup').first<{ n: number }>();
+  return row?.n ?? 0;
+}
+
 /* ------------------------------- routes ------------------------------- */
 
 app.post('/api/contact', async (c) => {
@@ -108,29 +159,41 @@ app.post('/api/contact', async (c) => {
   return c.json({ ok: true });
 });
 
+// public feedback: name + email required (email is never shown), bot-checked,
+// and nothing is published until approved in /admin
 app.post('/api/testimonials', async (c) => {
   const body = await c.req.json().catch(() => null);
   if (!body) return bad(c, 'invalid json');
+  const name = clean(body.name, 120);
+  const email = clean(body.email, 200);
   const quote = clean(body.quote, 1200);
-  if (!quote) return bad(c, 'quote is required');
+  if (!name) return bad(c, 'name is required');
+  if (!email || !EMAIL_RE.test(email)) return bad(c, 'a valid email is required');
+  if (!quote) return bad(c, 'feedback is required');
+  if (substantiveLength(quote) < 20) return bad(c, 'feedback too short: write at least 20 letters');
+  const linkedin = clean(body.linkedin, 300);
+  if (linkedin && !/^https:\/\/([a-z0-9-]+\.)?linkedin\.com\//i.test(linkedin)) return bad(c, 'linkedin must be a linkedin.com link');
+  if (!(await verifyTurnstile(c, body.token, 'feedback'))) return bad(c, 'verification failed, please try again', 403);
   await c.env.DB.prepare(
-    'INSERT INTO testimonials (name, role, company, linkedin, relationship, quote) VALUES (?1, ?2, ?3, ?4, ?5, ?6)'
+    'INSERT INTO testimonials (name, email, role, company, linkedin, relationship, quote) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)'
   )
-    .bind(
-      clean(body.name, 120),          // null = anonymous, allowed
-      clean(body.role, 120),
-      clean(body.company, 120),
-      clean(body.linkedin, 300),
-      clean(body.relationship, 120),
-      quote
-    )
+    .bind(name, email, clean(body.role, 120), clean(body.company, 120), linkedin, clean(body.relationship, 120), quote)
     .run();
   return c.json({ ok: true, note: 'submitted for review, publishes only after approval' });
 });
 
+app.get('/api/thumbsup', async (c) => c.json({ count: await thumbsCount(c.env.DB) }));
+
+app.post('/api/thumbsup', async (c) => {
+  const body = await c.req.json().catch(() => null);
+  if (!(await verifyTurnstile(c, body?.token, 'thumbsup'))) return bad(c, 'verification failed, please try again', 403);
+  const res = await c.env.DB.prepare('INSERT OR IGNORE INTO thumbsup (visitor) VALUES (?1)').bind(await visitorId(c)).run();
+  return c.json({ ok: true, counted: (res.meta?.changes ?? 0) > 0, count: await thumbsCount(c.env.DB) });
+});
+
 app.get('/api/testimonials', async (c) => {
   const rows = await c.env.DB.prepare(
-    'SELECT name, role, company, relationship, quote FROM testimonials WHERE status = ?1 ORDER BY created_at DESC'
+    'SELECT name, role, company, relationship, linkedin, quote FROM testimonials WHERE status = ?1 ORDER BY created_at DESC'
   )
     .bind('approved')
     .all();
@@ -156,7 +219,7 @@ app.post('/api/assistant', async (c) => {
 /* --------------------------- admin page (UI) --------------------------- */
 const ADMIN_HTML = `<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>admin · mayanks.dev</title>
+<meta name="robots" content="noindex,nofollow"><title>admin · mayanksonihq.com</title>
 <style>
 body{font-family:ui-monospace,monospace;background:#0a0a0a;color:#ededed;max-width:820px;margin:0 auto;padding:24px;font-size:14px}
 h1{font-size:16px}h2{font-size:13px;color:#8a8f98;text-transform:uppercase;letter-spacing:.12em;margin-top:32px}
@@ -166,11 +229,12 @@ button.ghost{background:none;color:#ededed;border:1px solid #333}
 .item{border:1px solid #222;border-radius:6px;padding:14px;margin:10px 0}
 .muted{color:#8a8f98}.err{color:#ff8a8a}
 </style></head><body>
-<h1>mayanks.dev admin</h1>
+<h1>mayanksonihq.com admin</h1>
 <input id="tok" type="password" placeholder="paste ADMIN_TOKEN, press Enter">
 <p id="status" class="muted"></p>
-<h2>Messages</h2><div id="msgs"></div>
-<h2>Pending testimonials</h2><div id="pend"></div>
+<h2>Feedback waiting for you</h2><p class="muted">Approve to show it on the site. Emails are never shown publicly.</p><div id="pend"></div>
+<h2>Contact messages</h2><div id="msgs"></div>
+<h2>Feedback on the site</h2><div id="appr"></div>
 <script>
 const tok=document.getElementById('tok'),st=document.getElementById('status');
 tok.value=localStorage.getItem('t')||'';
@@ -181,10 +245,14 @@ async function load(){
   try{
     const m=await (await fetch('/api/admin/messages',{headers:H()})).json();
     const p=await (await fetch('/api/admin/testimonials?status=pending',{headers:H()})).json();
-    if(m.error||p.error){st.textContent='wrong token';st.className='err';return}
-    st.textContent=(m.length||0)+' messages, '+(p.length||0)+' pending testimonials';st.className='muted';
+    const a=await (await fetch('/api/admin/testimonials?status=approved',{headers:H()})).json();
+    const t=await (await fetch('/api/thumbsup')).json();
+    if(m.error||p.error||a.error){st.textContent='wrong token';st.className='err';return}
+    st.textContent=(p.length||0)+' feedback waiting · '+(a.length||0)+' on the site · '+(m.length||0)+' contact messages · '+(t.count||0)+' thumbs up';st.className='muted';
+    const who=x=>'<b>'+esc(x.name||'anonymous')+'</b> <span class="muted">'+esc(x.email||'no email')+(x.relationship?' · '+esc(x.relationship):'')+(x.role||x.company?' · '+esc([x.role,x.company].filter(Boolean).join(', ')):'')+' · '+esc(x.created_at)+'</span>'+(x.linkedin&&String(x.linkedin).startsWith('https://')?' <a href="'+esc(x.linkedin)+'" target="_blank" rel="noopener" style="color:#8a8f98">linkedin</a>':'');
     document.getElementById('msgs').innerHTML=m.length?m.map(x=>'<div class="item"><b>'+esc(x.name)+'</b> <span class="muted">'+esc(x.email)+' · '+esc(x.kind)+' · '+esc(x.created_at)+'</span><br><br>'+esc(x.message)+'</div>').join(''):'<p class="muted">none yet</p>';
-    document.getElementById('pend').innerHTML=p.length?p.map(x=>'<div class="item"><b>'+esc(x.name||'anonymous')+'</b> <span class="muted">'+esc(x.role||'')+' '+esc(x.company||'')+'</span><br><br>'+esc(x.quote)+'<br><br><button onclick="act('+x.id+',\\'approve\\')">approve</button><button class="ghost" onclick="act('+x.id+',\\'reject\\')">reject</button></div>').join(''):'<p class="muted">none pending</p>';
+    document.getElementById('pend').innerHTML=p.length?p.map(x=>'<div class="item">'+who(x)+'<br><br>'+esc(x.quote)+'<br><br><button onclick="act('+x.id+',\\'approve\\')">approve</button><button class="ghost" onclick="act('+x.id+',\\'reject\\')">reject</button></div>').join(''):'<p class="muted">nothing waiting</p>';
+    document.getElementById('appr').innerHTML=a.length?a.map(x=>'<div class="item">'+who(x)+'<br><br>'+esc(x.quote)+'<br><br><button class="ghost" onclick="act('+x.id+',\\'reject\\')">hide from site</button></div>').join(''):'<p class="muted">none yet</p>';
   }catch(e){st.textContent='failed: '+e;st.className='err'}
 }
 async function act(id,a){await fetch('/api/admin/testimonials/'+id+'/'+a,{method:'POST',headers:H()});load()}

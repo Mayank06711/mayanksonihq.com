@@ -166,12 +166,12 @@ const links = site.meta.links;
     </div>
   </section>
 
-  <!-- 9 · PEOPLE -->
-  <section class="reveal">
+  <!-- 9 · PEOPLE: seed quotes + approved visitor notes, thumbs up, share-a-note form -->
+  <section id="people" class="reveal">
     <div class="wrap">
       <p class="label">{people.heading}</p>
       <div class="people-marquee" aria-label="What people say">
-        <div class="marquee-track">
+        <div class="marquee-track" id="marquee-track" data-seed={people.seed.length}>
           {[0, 1].map((copy) =>
             people.seed.map((t) => (
               <blockquote class="quote-card" aria-hidden={copy === 1 ? 'true' : undefined}>
@@ -185,7 +185,57 @@ const links = site.meta.links;
           )}
         </div>
       </div>
-      <p class="share-note"><a href="#contact">{people.invite}</a></p>
+      <div class="people-actions">
+        <button id="thumbs-btn" class="btn btn-ghost thumbs" type="button" aria-pressed="false">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+          <span id="thumbs-text">Thumbs up</span>
+          <span id="thumbs-count" class="mono muted"></span>
+        </button>
+        <button id="fb-open" class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="fb-card">{people.invite}</button>
+      </div>
+      <div id="ts-thumbs" class="ts-slot"></div>
+      <p class="mono muted people-status" id="thumbs-status" role="status"></p>
+
+      <div id="fb-card" class="card fb-card" hidden>
+        <h3>Share a note</h3>
+        <p class="muted fb-line">It appears here once I have read it. Your email stays private and is never shown.</p>
+        <form id="fb-form" novalidate>
+          <div class="fb-grid">
+            <div class="fb-field">
+              <label for="fb-name">Name</label>
+              <input id="fb-name" name="name" required maxlength="120" autocomplete="name" />
+            </div>
+            <div class="fb-field">
+              <label for="fb-email">Email <span class="muted">(never shown)</span></label>
+              <input id="fb-email" name="email" type="email" required maxlength="200" autocomplete="email" />
+            </div>
+            <div class="fb-field">
+              <label for="fb-rel">How do you know me?</label>
+              <select id="fb-rel" name="relationship">
+                <option value="Worked together">Worked together</option>
+                <option value="Mentee or Topmate call">Mentee or Topmate call</option>
+                <option value="Client">Client</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="fb-field">
+              <label for="fb-role">Your role <span class="muted">(optional)</span></label>
+              <input id="fb-role" name="role" maxlength="120" placeholder="e.g. Backend engineer at Acme" autocomplete="organization-title" />
+            </div>
+          </div>
+          <div class="fb-field">
+            <label for="fb-quote">Your note</label>
+            <textarea id="fb-quote" name="quote" rows="4" required maxlength="1200"></textarea>
+          </div>
+          <div class="fb-field">
+            <label for="fb-linkedin">LinkedIn <span class="muted">(optional, so people can see it is real)</span></label>
+            <input id="fb-linkedin" name="linkedin" type="url" maxlength="300" placeholder="https://www.linkedin.com/in/..." />
+          </div>
+          <div id="ts-feedback" class="ts-slot"></div>
+          <button class="btn btn-solid" type="submit">Send note</button>
+          <p class="mono muted" id="fb-status" role="status"></p>
+        </form>
+      </div>
     </div>
   </section>
 
@@ -238,6 +288,7 @@ const links = site.meta.links;
 
   <script>
     import { API_BASE as API } from '../lib/api';
+    import { challenger, loadTurnstile } from '../lib/turnstile';
 
     // Rolaa expand/collapse
     const toggle = document.getElementById('rolaa-toggle');
@@ -283,6 +334,164 @@ const links = site.meta.links;
         form.reset();
       } catch {
         status.textContent = 'could not send right now. email me instead: hi@mayanksonihq.com';
+      }
+    });
+
+    /* ---------- people: approved notes, thumbs up, share a note ---------- */
+    const peopleSection = document.getElementById('people');
+    const track = document.getElementById('marquee-track');
+    const thumbsBtn = document.getElementById('thumbs-btn') as HTMLButtonElement | null;
+    const thumbsText = document.getElementById('thumbs-text');
+    const thumbsCount = document.getElementById('thumbs-count');
+    const thumbsStatus = document.getElementById('thumbs-status');
+    const THUMBS_KEY = 'thumbsup-given';
+
+    const showThumbs = (count: number | null, given: boolean) => {
+      if (count !== null && thumbsCount) thumbsCount.textContent = count > 0 ? `· ${count}` : '';
+      if (thumbsText) thumbsText.textContent = given ? 'Thanks for the thumbs up' : 'Thumbs up';
+      thumbsBtn?.setAttribute('aria-pressed', String(given));
+      thumbsBtn?.classList.toggle('given', given);
+    };
+    showThumbs(null, localStorage.getItem(THUMBS_KEY) === '1');
+
+    // a visitor's note, rendered as a quote card (text only, never HTML)
+    const quoteCard = (t: { name: string; role?: string; relationship?: string; linkedin?: string; quote: string }, hidden: boolean) => {
+      const card = document.createElement('blockquote');
+      card.className = 'quote-card';
+      if (hidden) card.setAttribute('aria-hidden', 'true');
+      const p = document.createElement('p');
+      p.textContent = `"${t.quote}"`;
+      const foot = document.createElement('footer');
+      const who = document.createElement('span');
+      who.className = 'mono muted';
+      who.textContent = [t.name, t.role || t.relationship].filter(Boolean).join(' · ');
+      foot.append(who);
+      if (t.linkedin && /^https:\/\/([a-z0-9-]+\.)?linkedin\.com\//i.test(t.linkedin)) {
+        const a = document.createElement('a');
+        a.className = 'mono proof';
+        a.href = t.linkedin;
+        a.rel = 'noopener nofollow';
+        a.textContent = 'LinkedIn ↗';
+        foot.append(a);
+      }
+      card.append(p, foot);
+      return card;
+    };
+
+    let peopleLoaded = false;
+    const loadPeople = async () => {
+      if (peopleLoaded) return;
+      peopleLoaded = true;
+      loadTurnstile().catch(() => {}); // warm up the bot check before anyone clicks
+      fetch(`${API}/api/thumbsup`)
+        .then((r) => r.json())
+        .then((d) => showThumbs(d.count ?? 0, localStorage.getItem(THUMBS_KEY) === '1'))
+        .catch(() => {});
+      try {
+        const notes = await (await fetch(`${API}/api/testimonials`)).json();
+        if (!track || !Array.isArray(notes) || !notes.length) return;
+        // the track holds two identical halves so the loop is seamless: add to both
+        const seed = Number(track.dataset.seed) || 0;
+        const firstHalf = document.createDocumentFragment();
+        notes.forEach((t) => firstHalf.append(quoteCard(t, false)));
+        const firstHalfEnd = track.children[seed - 1];
+        if (firstHalfEnd) firstHalfEnd.after(firstHalf);
+        else track.prepend(firstHalf);
+        notes.forEach((t) => track.append(quoteCard(t, true)));
+        // keep the scroll speed the same with more cards
+        track.style.animationDuration = `${15 * (seed + notes.length)}s`;
+      } catch {}
+    };
+    if (peopleSection && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          loadPeople();
+        }
+      }, { rootMargin: '600px 0px' });
+      io.observe(peopleSection);
+    } else {
+      loadPeople();
+    }
+
+    const thumbsToken = challenger(document.getElementById('ts-thumbs')!, 'thumbsup');
+    thumbsBtn?.addEventListener('click', async () => {
+      loadPeople();
+      if (localStorage.getItem(THUMBS_KEY) === '1') {
+        if (thumbsStatus) thumbsStatus.textContent = 'you already gave a thumbs up. thank you!';
+        return;
+      }
+      thumbsBtn.disabled = true;
+      if (thumbsStatus) thumbsStatus.textContent = 'one moment...';
+      try {
+        const token = await thumbsToken();
+        const res = await fetch(`${API}/api/thumbsup`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ token }),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        const d = await res.json();
+        localStorage.setItem(THUMBS_KEY, '1');
+        showThumbs(d.count ?? null, true);
+        if (thumbsStatus) thumbsStatus.textContent = d.counted ? 'thank you!' : 'you already gave a thumbs up. thank you!';
+      } catch {
+        if (thumbsStatus) thumbsStatus.textContent = 'could not record that. please try again.';
+      } finally {
+        thumbsBtn.disabled = false;
+      }
+    });
+
+    // share a note
+    const fbOpen = document.getElementById('fb-open');
+    const fbCard = document.getElementById('fb-card');
+    const fbForm = document.getElementById('fb-form') as HTMLFormElement | null;
+    const fbStatus = document.getElementById('fb-status');
+    fbOpen?.addEventListener('click', () => {
+      loadPeople();
+      const open = fbCard!.hidden;
+      fbCard!.hidden = !open;
+      fbOpen.setAttribute('aria-expanded', String(open));
+      if (open) setTimeout(() => (document.getElementById('fb-name') as HTMLInputElement)?.focus(), 50);
+    });
+
+    const feedbackToken = challenger(document.getElementById('ts-feedback')!, 'feedback');
+    fbForm?.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const data = Object.fromEntries(new FormData(fbForm).entries()) as Record<string, string>;
+      const say = (msg: string, focusId?: string) => {
+        fbStatus!.textContent = msg;
+        if (focusId) document.getElementById(focusId)?.focus();
+      };
+      if (!data.name?.trim()) return say('please add your name', 'fb-name');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email?.trim() ?? '')) return say('please add a valid email. it stays private', 'fb-email');
+      const letters = (data.quote?.match(/[\p{L}\p{N}]/gu) ?? []).length;
+      if (letters < 20) return say(`a little more please: at least 20 letters (you have ${letters})`, 'fb-quote');
+      if (data.linkedin?.trim() && !/^https:\/\/([a-z0-9-]+\.)?linkedin\.com\//i.test(data.linkedin.trim())) {
+        return say('the LinkedIn link should start with https://www.linkedin.com/', 'fb-linkedin');
+      }
+      const submit = fbForm.querySelector('button[type="submit"]') as HTMLButtonElement;
+      submit.disabled = true;
+      say('sending...');
+      let serverMsg = ''; // the API's own wording, already written for visitors
+      try {
+        const token = await feedbackToken();
+        const res = await fetch(`${API}/api/testimonials`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ ...data, token }),
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          serverMsg = typeof d.error === 'string' ? d.error : '';
+          throw new Error('rejected');
+        }
+        fbForm.reset();
+        say('thank you! your note will appear here once I have read it.');
+      } catch {
+        say(serverMsg || 'could not send right now. please try again in a moment.');
+      } finally {
+        submit.disabled = false;
       }
     });
   </script>
@@ -376,7 +585,26 @@ const links = site.meta.links;
     @media (max-width: 640px) {
       .quote-card { width: 300px; padding: 20px; }
     }
-    .share-note { margin-top: 18px; font-size: 14px; }
+    .people-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; align-items: center; }
+    .thumbs svg { flex-shrink: 0; }
+    .thumbs.given { border-color: var(--text); }
+    .thumbs.given svg { fill: currentColor; }
+    .thumbs:disabled { opacity: 0.6; cursor: progress; }
+    .people-status { margin-top: 10px; min-height: 1.4em; }
+    .ts-slot:empty { display: none; }
+    .ts-slot { margin-top: 10px; }
+    .fb-card { margin-top: 16px; padding: 28px; }
+    .fb-line { font-size: 14px; margin: 4px 0 18px; }
+    #fb-form { display: grid; gap: 14px; }
+    .fb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; }
+    .fb-field { display: grid; gap: 6px; }
+    .fb-field label .muted { font-weight: 400; }
+    #fb-form .btn { justify-self: start; }
+    #fb-form button:disabled { opacity: 0.6; cursor: progress; }
+    @media (max-width: 640px) {
+      .fb-grid { grid-template-columns: 1fr; }
+      .fb-card { padding: 20px; }
+    }
 
     /* contact */
     .contact-line { max-width: 560px; margin: 8px 0 28px; }

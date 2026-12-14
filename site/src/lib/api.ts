@@ -5,3 +5,8 @@
 // site's own domain (mayanksonihq.com/api/*).
 export const API_BASE: string =
   import.meta.env.PUBLIC_API_BASE ?? 'https://mayanks-dev-api.rolaa-ai12345.workers.dev';
+
+// Cloudflare Turnstile (bot check) site key. Public by design; the secret lives only
+// in the Worker. For local dev use Cloudflare's test key 1x00000000000000000000AA.
+export const TURNSTILE_SITEKEY: string =
+  import.meta.env.PUBLIC_TURNSTILE_SITEKEY ?? '0x4AAAAAAGu0tDvVD8Q_vlkH';
