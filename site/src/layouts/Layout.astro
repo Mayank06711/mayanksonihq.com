@@ -238,6 +238,11 @@ const ld = {
         launcher.hidden = true;
         document.getElementById('ask-input')?.focus();
       };
+      // the hero has its own Ask button; on phones the floating one waits until the hero scrolls away
+      const heroEl = document.getElementById('hero');
+      if (heroEl && 'IntersectionObserver' in window) {
+        new IntersectionObserver(([en]) => document.documentElement.classList.toggle('hero-in-view', en.isIntersecting), { threshold: 0.35 }).observe(heroEl);
+      }
       // anything marked data-ask opens the assistant: the launcher, the hero search button, the badge
       document.addEventListener('click', (e) => {
         const t = (e.target as HTMLElement).closest('[data-ask]');
@@ -406,6 +411,10 @@ const ld = {
         position: fixed; right: 20px; bottom: 20px; z-index: 50;
         display: inline-flex; align-items: center; gap: 8px; padding: 13px 18px 13px 15px;
         border-radius: 999px; cursor: pointer; color: var(--hero-ink); font: 600 14px var(--font-sans);
+        transition: opacity .25s ease, transform .25s ease;
+      }
+      @media (max-width: 560px) {
+        html.hero-in-view .ask-launcher { opacity: 0; transform: translateY(14px); pointer-events: none; }
       }
       .ask-launcher svg { color: var(--accent); }
       .ask-panel {
