@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import site from '../../content/site.json';
 import projects from '../../content/projects.json';
+import ADMIN_HTML from './admin.html';
 
 type Bindings = {
   DB: D1Database;
@@ -217,48 +218,7 @@ app.post('/api/assistant', async (c) => {
 });
 
 /* --------------------------- admin page (UI) --------------------------- */
-const ADMIN_HTML = `<!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>admin · mayanksonihq.com</title>
-<style>
-body{font-family:ui-monospace,monospace;background:#0a0a0a;color:#ededed;max-width:820px;margin:0 auto;padding:24px;font-size:14px}
-h1{font-size:16px}h2{font-size:13px;color:#8a8f98;text-transform:uppercase;letter-spacing:.12em;margin-top:32px}
-input{width:100%;padding:10px;background:#111;color:#ededed;border:1px solid #333;border-radius:4px;font:inherit}
-button{padding:6px 12px;background:#ededed;color:#0a0a0a;border:0;border-radius:4px;cursor:pointer;font:inherit;margin-right:8px}
-button.ghost{background:none;color:#ededed;border:1px solid #333}
-.item{border:1px solid #222;border-radius:6px;padding:14px;margin:10px 0}
-.muted{color:#8a8f98}.err{color:#ff8a8a}
-</style></head><body>
-<h1>mayanksonihq.com admin</h1>
-<input id="tok" type="password" placeholder="paste ADMIN_TOKEN, press Enter">
-<p id="status" class="muted"></p>
-<h2>Feedback waiting for you</h2><p class="muted">Approve to show it on the site. Emails are never shown publicly.</p><div id="pend"></div>
-<h2>Contact messages</h2><div id="msgs"></div>
-<h2>Feedback on the site</h2><div id="appr"></div>
-<script>
-const tok=document.getElementById('tok'),st=document.getElementById('status');
-tok.value=localStorage.getItem('t')||'';
-const H=()=>({authorization:'Bearer '+tok.value});
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-async function load(){
-  localStorage.setItem('t',tok.value); st.textContent='loading...';
-  try{
-    const m=await (await fetch('/api/admin/messages',{headers:H()})).json();
-    const p=await (await fetch('/api/admin/testimonials?status=pending',{headers:H()})).json();
-    const a=await (await fetch('/api/admin/testimonials?status=approved',{headers:H()})).json();
-    const t=await (await fetch('/api/thumbsup')).json();
-    if(m.error||p.error||a.error){st.textContent='wrong token';st.className='err';return}
-    st.textContent=(p.length||0)+' feedback waiting · '+(a.length||0)+' on the site · '+(m.length||0)+' contact messages · '+(t.count||0)+' thumbs up';st.className='muted';
-    const who=x=>'<b>'+esc(x.name||'anonymous')+'</b> <span class="muted">'+esc(x.email||'no email')+(x.relationship?' · '+esc(x.relationship):'')+(x.role||x.company?' · '+esc([x.role,x.company].filter(Boolean).join(', ')):'')+' · '+esc(x.created_at)+'</span>'+(x.linkedin&&String(x.linkedin).startsWith('https://')?' <a href="'+esc(x.linkedin)+'" target="_blank" rel="noopener" style="color:#8a8f98">linkedin</a>':'');
-    document.getElementById('msgs').innerHTML=m.length?m.map(x=>'<div class="item"><b>'+esc(x.name)+'</b> <span class="muted">'+esc(x.email)+' · '+esc(x.kind)+' · '+esc(x.created_at)+'</span><br><br>'+esc(x.message)+'</div>').join(''):'<p class="muted">none yet</p>';
-    document.getElementById('pend').innerHTML=p.length?p.map(x=>'<div class="item">'+who(x)+'<br><br>'+esc(x.quote)+'<br><br><button onclick="act('+x.id+',\\'approve\\')">approve</button><button class="ghost" onclick="act('+x.id+',\\'reject\\')">reject</button></div>').join(''):'<p class="muted">nothing waiting</p>';
-    document.getElementById('appr').innerHTML=a.length?a.map(x=>'<div class="item">'+who(x)+'<br><br>'+esc(x.quote)+'<br><br><button class="ghost" onclick="act('+x.id+',\\'reject\\')">hide from site</button></div>').join(''):'<p class="muted">none yet</p>';
-  }catch(e){st.textContent='failed: '+e;st.className='err'}
-}
-async function act(id,a){await fetch('/api/admin/testimonials/'+id+'/'+a,{method:'POST',headers:H()});load()}
-tok.addEventListener('keydown',e=>{if(e.key==='Enter')load()});
-if(tok.value)load();
-</script></body></html>`;
+// The admin page lives in admin.html (bundled as text by Wrangler's default rules).
 
 app.get('/admin', (c) => c.html(ADMIN_HTML));
 
