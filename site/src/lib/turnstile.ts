@@ -32,9 +32,9 @@ export function loadTurnstile(): Promise<Turnstile> {
 /**
  * One widget per protected action, rendered into `slot`. Each call returns a fresh
  * single-use token. The widget stays invisible unless Cloudflare needs the visitor
- * to click; then it appears in `slot`.
+ * to click; then it appears in `slot` and `onInteractive` runs (to tell the visitor).
  */
-export function challenger(slot: HTMLElement, action: string): () => Promise<string> {
+export function challenger(slot: HTMLElement, action: string, onInteractive?: () => void): () => Promise<string> {
   let id: string | undefined;
   let waiting: { resolve: (t: string) => void; reject: (e: Error) => void } | null = null;
   const settle = (ok: string | null, err?: string) => {
@@ -56,6 +56,7 @@ export function challenger(slot: HTMLElement, action: string): () => Promise<str
         appearance: 'interaction-only',
         theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
         callback: (t: string) => settle(t),
+        'before-interactive-callback': () => onInteractive?.(),
         'error-callback': () => {
           settle(null, 'challenge failed');
           return true;
