@@ -14,15 +14,17 @@ const p = projects[slug as keyof typeof projects];
 const card = site.projectCards.find((c) => c.slug === slug);
 const order = Object.keys(projects);
 const next = order[(order.indexOf(slug!) + 1) % order.length];
+const role = 'role' in p ? p.role : undefined;
+const screens = 'screens' in p ? p.screens : undefined;
 ---
 <Layout title={`${p.name} · Mayank Soni`} description={p.hook}>
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify({
       '@context': 'https://schema.org',
-      '@type': 'SoftwareSourceCode',
+      '@type': card?.repo ? 'SoftwareSourceCode' : 'SoftwareApplication',
       name: p.name,
       description: p.hook,
-      codeRepository: card?.repo,
+      ...(card?.repo ? { codeRepository: card.repo } : { url: card?.live }),
       programmingLanguage: p.chips,
       author: { '@type': 'Person', name: 'Mayank Soni', url: 'https://mayanksonihq.com' },
     })} />
@@ -31,19 +33,36 @@ const next = order[(order.indexOf(slug!) + 1) % order.length];
     <p class="mono muted crumb"><a href="/#work">back to work</a></p>
     <h1 class="display">{p.name}</h1>
     <p class="lede hook">{p.hook}</p>
+    {role && <p class="mono muted role">{role}</p>}
     <ul class="chips">
       {p.chips.map((c) => <li class="chip">{c}</li>)}
     </ul>
 
-    <div class="block reveal">
-      <p class="label">See it working</p>
-      <VideoEmbed
-        youtubeId={'youtubeId' in p.video ? p.video.youtubeId : undefined}
-        driveId={'driveId' in p.video ? p.video.driveId : undefined}
-        title={`${p.name} demo`}
-        placeholder={'placeholder' in p.video ? p.video.placeholder : false}
-      />
-    </div>
+    {'video' in p && (
+      <div class="block reveal">
+        <p class="label">See it working</p>
+        <VideoEmbed
+          youtubeId={'youtubeId' in p.video ? p.video.youtubeId : undefined}
+          driveId={'driveId' in p.video ? p.video.driveId : undefined}
+          title={`${p.name} demo`}
+          placeholder={'placeholder' in p.video ? p.video.placeholder : false}
+        />
+      </div>
+    )}
+
+    {screens && (
+      <div class="block reveal">
+        <p class="label">Web and mobile</p>
+        <div class="screens">
+          {screens.map((s) => (
+            <figure class={`screen screen-${s.kind}`}>
+              <img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" decoding="async" />
+            </figure>
+          ))}
+        </div>
+        <p class="mono muted screens-note">Designs from the product, shared with the founder's permission.</p>
+      </div>
+    )}
 
     <div class="block reveal">
       <p class="label">Problem</p>
@@ -71,7 +90,7 @@ const next = order[(order.indexOf(slug!) + 1) % order.length];
     </div>
 
     <p class="case-links hairline-top">
-      <a href={card?.repo}>code on GitHub</a>
+      {card?.repo && <a href={card.repo}>code on GitHub</a>}
       {card?.live && <a href={card.live}>live</a>}
       <a href={`/projects/${next}`}>next project</a>
     </p>
@@ -82,6 +101,17 @@ const next = order[(order.indexOf(slug!) + 1) % order.length];
   .case { padding-top: 24px; padding-bottom: 80px; }
   .crumb { margin-bottom: 28px; }
   .hook { margin: 14px 0 18px; max-width: 640px; }
+  .role { font-size: 13px; margin: -6px 0 18px; max-width: 640px; }
+  .screens { display: grid; grid-template-columns: minmax(0, 3.2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .screen { margin: 0; border: 1px solid var(--hairline); background: #fff; overflow: hidden; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08); }
+  .screen img { display: block; width: 100%; height: auto; }
+  .screen-web { border-radius: 6px; }
+  .screen-mobile { border-radius: 22px; }
+  .screens-note { font-size: 12px; margin-top: 14px; }
+  @media (max-width: 640px) {
+    .screens { grid-template-columns: 1fr; }
+    .screen-mobile { width: 70%; justify-self: center; }
+  }
   .block { margin-top: clamp(44px, 6vw, 64px); }
   .block .label { margin-bottom: 16px; }
   .para { max-width: 640px; margin-bottom: 14px; }

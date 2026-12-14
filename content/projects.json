@@ -1,4 +1,79 @@
 {
+  "cerno": {
+    "name": "Cerno",
+    "hook": "A money app for people new to the UK: connect your bank and see what is really yours to spend. Web and mobile.",
+    "chips": [
+      "Python",
+      "AWS Lambda",
+      "PostgreSQL",
+      "Next.js",
+      "React Native",
+      "Plaid"
+    ],
+    "role": "Lead engineer. I built the product end to end: the backend and infrastructure on AWS, the web app and the mobile app.",
+    "screens": [
+      {
+        "src": "/img/cerno/web-dashboard.webp",
+        "alt": "Cerno web app dashboard: money available to spend, total balance, bills to pay, a spending goal and upcoming bills",
+        "kind": "web",
+        "w": 1440,
+        "h": 1184
+      },
+      {
+        "src": "/img/cerno/mobile-home.webp",
+        "alt": "Cerno mobile app home screen on an iPhone: money available to spend, total balance and a connected bank",
+        "kind": "mobile",
+        "w": 393,
+        "h": 852
+      }
+    ],
+    "problem": [
+      "People who move to the UK start from zero: no local credit history, and a bank balance that says nothing about what is already spoken for. Rent and bills leave the account later, so the number on screen is not the number you can spend.",
+      "Cerno connects the bank account you already have, read-only, and works out what is genuinely left until payday. Over time that history becomes a local financial profile, a first step towards credit."
+    ],
+    "pipeline": [
+      [
+        "web + mobile app",
+        "API on AWS Lambda",
+        "PostgreSQL on RDS"
+      ],
+      [
+        "Plaid open banking",
+        "SQS queues",
+        "sync workers",
+        "PostgreSQL on RDS"
+      ],
+      [
+        "infrastructure as code with AWS CDK · GitHub Actions deploys · identical dev and prod copies"
+      ]
+    ],
+    "keyNode": "API on AWS Lambda",
+    "decisions": [
+      {
+        "d": "Serverless from day one.",
+        "x": "The Python API runs on AWS Lambda, one function per module, with PostgreSQL on RDS. It costs close to nothing when idle and scales with users. Cold starts were the price, so I measured them and cut the wait by shipping precompiled code."
+      },
+      {
+        "d": "Read-only and provider-neutral banking.",
+        "x": "Plaid sits behind an adapter and the tables never assume one provider, so another open-banking provider can be added without touching the core. The app can read balances and transactions but can never move money."
+      },
+      {
+        "d": "Bank history syncs in the background.",
+        "x": "Pulling months of transactions is slow, so it runs through SQS queues and worker functions. The app shows what it already has and fills in as the history arrives."
+      },
+      {
+        "d": "An assistant that only uses your own numbers.",
+        "x": "The in-app assistant answers money questions with tools over the user's own accounts, behind a provider-neutral AI layer, and says so when the data is not there."
+      }
+    ],
+    "measured": [
+      "cold start median 3.6 s down to 2.1 s",
+      "warm API requests: p50 under 35 ms, p90 under 140 ms",
+      "13 European banks supported",
+      "200 beta users, then 500 live users right after launch",
+      "30K users planned for the app launch"
+    ]
+  },
   "axo-agent": {
     "name": "axo-agent",
     "hook": "An autonomous agent that tests how AI-ready a website is.",

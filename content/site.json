@@ -30,6 +30,7 @@
   "credStrip": [
     "ClickPe · YC W23",
     "RedBlox",
+    "Cerno · lead engineer",
     "Rolaa AI · ex co-founder"
   ],
   "whatIDo": [
@@ -47,6 +48,35 @@
     }
   ],
   "projectCards": [
+    {
+      "slug": "cerno",
+      "name": "Cerno",
+      "hook": "A money app for people new to the UK: connect your bank and see what is really yours to spend. Web and mobile.",
+      "chips": [
+        "AWS Lambda",
+        "Next.js",
+        "React Native"
+      ],
+      "role": "lead engineer",
+      "live": "https://app.joincerno.com",
+      "featured": true,
+      "screens": [
+        {
+          "src": "/img/cerno/web-dashboard.webp",
+          "alt": "Cerno web app dashboard: money available to spend, total balance, bills to pay, a spending goal and upcoming bills",
+          "kind": "web",
+          "w": 1440,
+          "h": 1184
+        },
+        {
+          "src": "/img/cerno/mobile-home.webp",
+          "alt": "Cerno mobile app home screen on an iPhone: money available to spend, total balance and a connected bank",
+          "kind": "mobile",
+          "w": 393,
+          "h": 852
+        }
+      ]
+    },
     {
       "slug": "axo-agent",
       "name": "axo-agent",

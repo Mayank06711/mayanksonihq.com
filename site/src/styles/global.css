@@ -163,13 +163,13 @@ section.slim { padding: clamp(40px, 5vw, 56px) 0; }
 }
 
 /* ---- forms ---- */
-input, textarea {
+input, textarea, select {
   width: 100%; padding: 12px 14px;
   font: 400 15px/1.4 var(--font-sans);
   color: var(--text); background: var(--bg);
   border: 1px solid var(--hairline); border-radius: 4px;
 }
-input:focus, textarea:focus { outline: none; border-color: var(--text); }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--text); }
 label { font-size: 13px; font-weight: 500; }
 
 /* ---- utility ---- */

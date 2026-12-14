@@ -1,11 +1,7 @@
 {
-  // mayanks.dev API — contact form, testimonials (moderated), site assistant.
-  // DEPLOY CHECKLIST (after Mayank picks the Cloudflare account):
-  //   1. wrangler d1 create mayanks_dev            -> paste database_id below
-  //   2. npm run db:init                           -> creates tables
-  //   3. wrangler secret put ADMIN_TOKEN           -> long random string for /api/admin/*
-  //   4. wrangler deploy
-  //   5. attach route: mayanks.dev/api/* (below) once the domain is on the account
+  // mayanksonihq.com API: contact form, public feedback (moderated) + thumbs up, site assistant.
+  // Deploy steps: see README.md at the repo root.
+  // Secrets (set with `wrangler secret put`, never in git): ADMIN_TOKEN, TURNSTILE_SECRET.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mayanks-dev-api",
   "main": "src/index.ts",
@@ -16,10 +12,14 @@
     {
       "binding": "DB",
       "database_name": "mayanks_dev",
-      "database_id": "ee999cd0-fb8d-490b-b008-71e1061da792"
+      "database_id": "ee999cd0-fb8d-490b-b008-71e1061da792",
+      "migrations_dir": "migrations"
     }
   ],
+  "vars": {
+    // pages allowed to pass the bot check; a leading "." allows any subdomain (Pages previews).
+    // Never add localhost here: local dev overrides this in .dev.vars.
+    "TURNSTILE_HOSTNAMES": "mayanksonihq.com,www.mayanksonihq.com,mayanks-dev.pages.dev,.mayanks-dev.pages.dev"
+  },
   "workers_dev": true
-  // when mayanks.dev is on the account, add:
-  // "routes": [{ "pattern": "mayanks.dev/api/*", "zone_name": "mayanks.dev" }]
 }
