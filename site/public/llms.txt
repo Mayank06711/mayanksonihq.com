@@ -4,7 +4,7 @@
 
 ## Projects
 
-- [Cerno](https://mayanksonihq.com/projects/cerno): a money app for people new to the UK, web and mobile, built end to end as its lead engineer (Python on AWS Lambda, PostgreSQL, Next.js, React Native)
+- [Cerno](https://mayanksonihq.com/projects/cerno): a money app for people new to the UK, web and mobile, plus its public sites joincerno.com and cernocredit.com, built end to end as its lead engineer (Python on AWS Lambda, PostgreSQL, Next.js, React Native)
 - [axo-agent](https://mayanksonihq.com/projects/axo-agent): an autonomous agent that tests how AI-ready a website is (LangGraph, Playwright, SSE)
 - [health-desk-ai](https://mayanksonihq.com/projects/health-desk-ai): a voice agent that books hospital appointments, P95 under 2 seconds (LiveKit, Deepgram, Cartesia)
 - [ai-language-tutor](https://mayanksonihq.com/projects/ai-language-tutor): a voice-first English to Hindi tutor with memory, tests and evals

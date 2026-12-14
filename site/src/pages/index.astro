@@ -19,6 +19,10 @@ const links = site.meta.links;
           <a class="btn btn-solid" href={hero.ctaPrimary.href}>{hero.ctaPrimary.label}</a>
           <a class="btn btn-ghost" href={hero.ctaSecondary.href}>{hero.ctaSecondary.label}</a>
         </div>
+        <a id="hero-thumbs" class="hero-thumbs mono" href="#people" hidden>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+          <span id="hero-thumbs-text"></span>
+        </a>
       </div>
       <div class="hero-media">
         <img
@@ -73,6 +77,7 @@ const links = site.meta.links;
                 <a href={`/projects/${p.slug}`}>case study</a>
                 {p.repo && <a href={p.repo}>code</a>}
                 {p.live && <a href={p.live}>live</a>}
+                {'links' in p && p.links.map((l) => <a href={l.href}>{l.label}</a>)}
               </p>
             </div>
             {p.screens && (
@@ -196,14 +201,21 @@ const links = site.meta.links;
         </div>
       </div>
       <div class="people-actions">
-        <button id="thumbs-btn" class="btn btn-ghost thumbs" type="button" aria-pressed="false">
+        <button id="thumbs-btn" class="btn btn-ghost thumbs" type="button" aria-pressed="false" aria-expanded="false" aria-controls="thumbs-form">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
           <span id="thumbs-text">Thumbs up</span>
           <span id="thumbs-count" class="mono muted"></span>
         </button>
         <button id="fb-open" class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="fb-card">{people.invite}</button>
       </div>
-      <div id="ts-thumbs" class="ts-slot"></div>
+      <form id="thumbs-form" class="thumbs-form" novalidate hidden>
+        <label for="thumbs-email">Your email <span class="muted">(one thumbs up per person. It stays private and is never shown.)</span></label>
+        <div class="thumbs-row">
+          <input id="thumbs-email" name="email" type="email" required maxlength="200" autocomplete="email" placeholder="you@example.com" />
+          <button class="btn btn-solid" type="submit">Send thumbs up</button>
+        </div>
+        <div id="ts-thumbs" class="ts-slot"></div>
+      </form>
       <p class="mono muted people-status" id="thumbs-status" role="status"></p>
 
       <div id="fb-card" class="card fb-card" hidden>
@@ -354,15 +366,40 @@ const links = site.meta.links;
     const thumbsText = document.getElementById('thumbs-text');
     const thumbsCount = document.getElementById('thumbs-count');
     const thumbsStatus = document.getElementById('thumbs-status');
-    const THUMBS_KEY = 'thumbsup-given';
+    const thumbsForm = document.getElementById('thumbs-form') as HTMLFormElement | null;
+    const heroThumbs = document.getElementById('hero-thumbs');
+    const heroThumbsText = document.getElementById('hero-thumbs-text');
+    // a new key: thumbs up now needs an email, so older "given" flags don't count
+    const THUMBS_KEY = 'thumbsup-email-given';
+    const given = () => localStorage.getItem(THUMBS_KEY) === '1';
+    let thumbsTotal: number | null = null;
 
-    const showThumbs = (count: number | null, given: boolean) => {
-      if (count !== null && thumbsCount) thumbsCount.textContent = count > 0 ? `· ${count}` : '';
-      if (thumbsText) thumbsText.textContent = given ? 'Thanks for the thumbs up' : 'Thumbs up';
-      thumbsBtn?.setAttribute('aria-pressed', String(given));
-      thumbsBtn?.classList.toggle('given', given);
+    const showThumbs = (count: number | null) => {
+      if (count !== null) thumbsTotal = count;
+      const n = thumbsTotal;
+      const g = given();
+      if (thumbsCount) thumbsCount.textContent = n ? `· ${n}` : '';
+      if (thumbsText) thumbsText.textContent = g ? 'Thanks for the thumbs up' : 'Thumbs up';
+      thumbsBtn?.setAttribute('aria-pressed', String(g));
+      thumbsBtn?.classList.toggle('given', g);
+      if (heroThumbs && heroThumbsText && n !== null) {
+        heroThumbsText.textContent = n
+          ? `${n} ${n === 1 ? 'person' : 'people'} gave a thumbs up${g ? '' : ' · add yours'}`
+          : 'be the first to give a thumbs up';
+        heroThumbs.hidden = false;
+      }
     };
-    showThumbs(null, localStorage.getItem(THUMBS_KEY) === '1');
+    showThumbs(null);
+
+    // the live count: on open, every minute while the tab is visible, and on return to the tab
+    const refreshThumbs = () =>
+      fetch(`${API}/api/thumbsup`)
+        .then((r) => r.json())
+        .then((d) => showThumbs(typeof d.count === 'number' ? d.count : null))
+        .catch(() => {});
+    refreshThumbs();
+    setInterval(() => { if (!document.hidden) refreshThumbs(); }, 60_000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshThumbs(); });
 
     // a visitor's note, rendered as a quote card (text only, never HTML)
     const quoteCard = (t: { name: string; role?: string; relationship?: string; linkedin?: string; quote: string }, hidden: boolean) => {
@@ -393,10 +430,6 @@ const links = site.meta.links;
       if (peopleLoaded) return;
       peopleLoaded = true;
       loadTurnstile().catch(() => {}); // warm up the bot check before anyone clicks
-      fetch(`${API}/api/thumbsup`)
-        .then((r) => r.json())
-        .then((d) => showThumbs(d.count ?? 0, localStorage.getItem(THUMBS_KEY) === '1'))
-        .catch(() => {});
       try {
         const notes = await (await fetch(`${API}/api/testimonials`)).json();
         if (!track || !Array.isArray(notes) || !notes.length) return;
@@ -427,30 +460,56 @@ const links = site.meta.links;
     const thumbsToken = challenger(document.getElementById('ts-thumbs')!, 'thumbsup', () => {
       if (thumbsStatus) thumbsStatus.textContent = 'one quick check: tick the box above';
     });
-    thumbsBtn?.addEventListener('click', async () => {
+    const openThumbsForm = (focus: boolean) => {
       loadPeople();
-      if (localStorage.getItem(THUMBS_KEY) === '1') {
+      if (given()) {
         if (thumbsStatus) thumbsStatus.textContent = 'you already gave a thumbs up. thank you!';
         return;
       }
-      thumbsBtn.disabled = true;
-      if (thumbsStatus) thumbsStatus.textContent = 'one moment...';
+      if (!thumbsForm) return;
+      thumbsForm.hidden = false;
+      thumbsBtn?.setAttribute('aria-expanded', 'true');
+      if (focus) setTimeout(() => (document.getElementById('thumbs-email') as HTMLInputElement)?.focus(), 50);
+    };
+    thumbsBtn?.addEventListener('click', () => openThumbsForm(true));
+    heroThumbs?.addEventListener('click', () => openThumbsForm(false));
+
+    thumbsForm?.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const input = document.getElementById('thumbs-email') as HTMLInputElement;
+      const email = input.value.trim();
+      const say = (msg: string) => { if (thumbsStatus) thumbsStatus.textContent = msg; };
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        say('please add a valid email. it stays private');
+        input.focus();
+        return;
+      }
+      const submit = thumbsForm.querySelector('button[type="submit"]') as HTMLButtonElement;
+      submit.disabled = true;
+      say('one moment...');
+      let serverMsg = ''; // the API's own wording, already written for visitors
       try {
         const token = await thumbsToken();
         const res = await fetch(`${API}/api/thumbsup`, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ token }),
+          body: JSON.stringify({ email, token }),
         });
-        if (!res.ok) throw new Error(String(res.status));
-        const d = await res.json();
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          serverMsg = typeof d.error === 'string' ? d.error : '';
+          throw new Error('rejected');
+        }
         localStorage.setItem(THUMBS_KEY, '1');
-        showThumbs(d.count ?? null, true);
-        if (thumbsStatus) thumbsStatus.textContent = d.counted ? 'thank you!' : 'you already gave a thumbs up. thank you!';
+        thumbsForm.reset();
+        thumbsForm.hidden = true;
+        thumbsBtn?.setAttribute('aria-expanded', 'false');
+        showThumbs(typeof d.count === 'number' ? d.count : null);
+        say(d.counted ? 'thank you!' : 'this email already gave a thumbs up. thank you!');
       } catch {
-        if (thumbsStatus) thumbsStatus.textContent = 'could not record that. please try again.';
+        say(serverMsg || 'could not record that. please try again.');
       } finally {
-        thumbsBtn.disabled = false;
+        submit.disabled = false;
       }
     });
 
@@ -517,6 +576,9 @@ const links = site.meta.links;
     .display { margin: 10px 0 18px; }
     .subline { margin-top: 12px; }
     .hero-ctas { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+    .hero-thumbs { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 13px; color: var(--muted); text-decoration: none; }
+    .hero-thumbs:hover { color: var(--text); }
+    .hero-thumbs svg { flex-shrink: 0; }
     .hero-media {
       aspect-ratio: 3 / 4; border: 1px solid var(--hairline); border-radius: 6px;
       background: var(--surface); overflow: hidden;
@@ -622,6 +684,16 @@ const links = site.meta.links;
     .thumbs.given svg { fill: currentColor; }
     .thumbs:disabled { opacity: 0.6; cursor: progress; }
     .people-status { margin-top: 10px; min-height: 1.4em; }
+    .thumbs-form { display: grid; gap: 8px; margin-top: 16px; max-width: 560px; }
+    .thumbs-form label { font-size: 14px; }
+    .thumbs-form label .muted { font-weight: 400; }
+    .thumbs-row { display: flex; gap: 10px; }
+    .thumbs-row input { flex: 1; min-width: 0; }
+    .thumbs-form button:disabled { opacity: 0.6; cursor: progress; }
+    @media (max-width: 640px) {
+      .thumbs-row { flex-direction: column; }
+      .thumbs-row .btn { align-self: flex-start; }
+    }
     .ts-slot:empty { display: none; }
     .ts-slot { margin-top: 10px; }
     .fb-card { margin-top: 16px; padding: 28px; }
