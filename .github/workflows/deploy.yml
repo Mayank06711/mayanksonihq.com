@@ -1,7 +1,7 @@
 # Deploys on every push to main: the site to Cloudflare Pages and the API Worker.
 # Does nothing until it is switched on. To switch it on, in GitHub repo Settings ->
 # Secrets and variables -> Actions:
-#   - secret   CLOUDFLARE_API_TOKEN   (Cloudflare token with "Cloudflare Pages: Edit" + "Workers Scripts: Edit")
+#   - secret   CLOUDFLARE_API_TOKEN   (Cloudflare token: "Edit Cloudflare Workers" template + Pages: Edit + D1: Edit)
 #   - variable CLOUDFLARE_ACCOUNT_ID  (Cloudflare dashboard -> Workers & Pages -> Account ID)
 # See README.md.
 name: Deploy
