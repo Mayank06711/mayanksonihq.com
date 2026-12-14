@@ -24,7 +24,7 @@ const screens = 'screens' in p ? p.screens : undefined;
       '@type': card?.repo ? 'SoftwareSourceCode' : 'SoftwareApplication',
       name: p.name,
       description: p.hook,
-      ...(card?.repo ? { codeRepository: card.repo } : { url: card?.live }),
+      ...(card?.repo ? { codeRepository: card.repo } : { url: card?.live ?? (card && 'links' in card ? card.links[0]?.href : undefined) }),
       programmingLanguage: p.chips,
       author: { '@type': 'Person', name: 'Mayank Soni', url: 'https://mayanksonihq.com' },
     })} />
@@ -92,6 +92,7 @@ const screens = 'screens' in p ? p.screens : undefined;
     <p class="case-links hairline-top">
       {card?.repo && <a href={card.repo}>code on GitHub</a>}
       {card?.live && <a href={card.live}>live</a>}
+      {card && 'links' in card && card.links.map((l) => <a href={l.href}>{l.label}</a>)}
       <a href={`/projects/${next}`}>next project</a>
     </p>
   </article>

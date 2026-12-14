@@ -58,7 +58,20 @@
         "React Native"
       ],
       "role": "lead engineer",
-      "live": "https://app.joincerno.com",
+      "links": [
+        {
+          "label": "app",
+          "href": "https://app.joincerno.com"
+        },
+        {
+          "label": "joincerno.com",
+          "href": "https://joincerno.com"
+        },
+        {
+          "label": "cernocredit.com",
+          "href": "https://cernocredit.com"
+        }
+      ],
       "featured": true,
       "screens": [
         {

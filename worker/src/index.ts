@@ -132,11 +132,20 @@ async function verifyTurnstile(c: any, token: unknown, action: string): Promise<
   return allowed.some((h) => (h.startsWith('.') ? host.endsWith(h) : host === h));
 }
 
-// one thumbs-up per visitor: a hash of IP + browser, never the raw IP
-async function visitorId(c: any): Promise<string> {
-  const raw = `${c.req.header('cf-connecting-ip') ?? ''}|${c.req.header('user-agent') ?? ''}|mayanksonihq-thumbsup`;
-  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+async function sha256hex(s: string): Promise<string> {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+// One thumbs up per person: addresses that reach the same inbox count once.
+// Drops "+tag" everywhere, and dots too for Gmail (j.ane.doe@gmail.com = janedoe@gmail.com).
+function normalizeEmail(email: string): string {
+  const [local, domain] = email.trim().toLowerCase().split('@');
+  let user = local.split('+')[0];
+  let host = domain;
+  if (host === 'googlemail.com') host = 'gmail.com';
+  if (host === 'gmail.com') user = user.replace(/\./g, '');
+  return `${user}@${host}`;
 }
 
 async function thumbsCount(db: D1Database): Promise<number> {
@@ -187,8 +196,11 @@ app.get('/api/thumbsup', async (c) => c.json({ count: await thumbsCount(c.env.DB
 
 app.post('/api/thumbsup', async (c) => {
   const body = await c.req.json().catch(() => null);
+  const email = clean(body?.email, 200)?.toLowerCase();
+  if (!email || !EMAIL_RE.test(email)) return bad(c, 'please add a valid email. it stays private');
   if (!(await verifyTurnstile(c, body?.token, 'thumbsup'))) return bad(c, 'verification failed, please try again', 403);
-  const res = await c.env.DB.prepare('INSERT OR IGNORE INTO thumbsup (visitor) VALUES (?1)').bind(await visitorId(c)).run();
+  const key = `email:${await sha256hex(normalizeEmail(email))}`;
+  const res = await c.env.DB.prepare('INSERT OR IGNORE INTO thumbsup (visitor, email) VALUES (?1, ?2)').bind(key, email).run();
   return c.json({ ok: true, counted: (res.meta?.changes ?? 0) > 0, count: await thumbsCount(c.env.DB) });
 });
 
@@ -245,6 +257,11 @@ app.post('/api/admin/testimonials/:id/:action', async (c) => {
     .bind(action === 'approve' ? 'approved' : 'rejected', id)
     .run();
   return c.json({ ok: true });
+});
+
+app.get('/api/admin/thumbsup', async (c) => {
+  const rows = await c.env.DB.prepare('SELECT id, email, created_at FROM thumbsup ORDER BY created_at DESC, id DESC LIMIT 500').all();
+  return c.json(rows.results ?? []);
 });
 
 app.get('/api/admin/messages', async (c) => {

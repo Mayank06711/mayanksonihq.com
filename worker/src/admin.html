@@ -82,6 +82,9 @@
   /* cards */
   .list { display: grid; gap: 12px; }
   .card { border: 1px solid var(--hairline); border-radius: 12px; padding: 18px 20px; background: var(--surface); box-shadow: var(--shadow); }
+  .card.row { padding: 12px 16px; }
+  .card.row .head { align-items: center; }
+  .card.row .name a { text-underline-offset: 2px; }
   .head { display: flex; gap: 12px; align-items: flex-start; }
   .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--chip); border: 1px solid var(--hairline);
     display: grid; place-items: center; font: 600 13px var(--sans); flex: none; }
@@ -144,13 +147,14 @@
       <button class="stat" data-go="pending"><span class="k"><span id="hot-dot" class="dot" hidden></span>Waiting for you</span><span class="v" id="s-pending">0</span></button>
       <button class="stat" data-go="approved"><span class="k">On the site</span><span class="v" id="s-approved">0</span></button>
       <button class="stat" data-go="messages"><span class="k">Messages</span><span class="v" id="s-messages">0</span></button>
-      <div class="stat static"><span class="k">Thumbs up</span><span class="v" id="s-thumbs">0</span></div>
+      <button class="stat" data-go="thumbs"><span class="k">Thumbs up</span><span class="v" id="s-thumbs">0</span></button>
     </div>
 
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-tab="pending">Waiting <span class="n" id="t-pending">0</span></button>
       <button class="tab" role="tab" data-tab="approved">On the site <span class="n" id="t-approved">0</span></button>
       <button class="tab" role="tab" data-tab="messages">Messages <span class="n" id="t-messages">0</span></button>
+      <button class="tab" role="tab" data-tab="thumbs">Thumbs up <span class="n" id="t-thumbs">0</span></button>
     </div>
     <p id="hint" class="hint muted"></p>
     <div id="list" class="list" role="tabpanel"></div>
@@ -162,19 +166,21 @@
 <script>
 (function () {
   var KEY = 't';
-  var data = { pending: [], approved: [], messages: [], thumbs: 0 };
+  var data = { pending: [], approved: [], messages: [], thumbs: [] };
   var tab = null;
   var $ = function (id) { return document.getElementById(id); };
 
   var HINTS = {
     pending: 'New notes wait here. Approve to put one on the site; emails are never shown publicly.',
     approved: 'These notes are live in the People section of the site.',
-    messages: 'From the contact form and the site assistant. Reply goes to your email app.'
+    messages: 'From the contact form and the site assistant. Reply goes to your email app.',
+    thumbs: 'One thumbs up per email. Emails are never shown on the site.'
   };
   var EMPTY = {
     pending: ['Nothing waiting', 'New notes from visitors show up here before they go on the site.'],
     approved: ['No notes on the site yet', 'Approve a note from Waiting and it appears here.'],
-    messages: ['No messages yet', 'Messages from the contact form and the assistant land here.']
+    messages: ['No messages yet', 'Messages from the contact form and the assistant land here.'],
+    thumbs: ['No thumbs up yet', 'When someone gives a thumbs up with their email, it shows here.']
   };
 
   function esc(s) {
@@ -233,9 +239,9 @@
       api('/api/admin/testimonials?status=pending'),
       api('/api/admin/testimonials?status=approved'),
       api('/api/admin/messages'),
-      fetch('/api/thumbsup').then(function (r) { return r.json(); }).catch(function () { return { count: 0 }; })
+      api('/api/admin/thumbsup')
     ]).then(function (res) {
-      data = { pending: res[0] || [], approved: res[1] || [], messages: res[2] || [], thumbs: (res[3] && res[3].count) || 0 };
+      data = { pending: res[0] || [], approved: res[1] || [], messages: res[2] || [], thumbs: res[3] || [] };
       $('signin').hidden = true; $('app').hidden = false;
       if (!tab) tab = data.pending.length ? 'pending' : 'messages';
       render();
@@ -280,10 +286,19 @@
       '</article>';
   }
 
+  function thumbCard(x) {
+    var mail = emailLink(x.email, 'Thanks for the thumbs up');
+    return '<article class="card row">' +
+      '<div class="head"><div class="avatar" aria-hidden="true">' + (x.email ? esc(String(x.email)[0].toUpperCase()) : '?') + '</div>' +
+      '<div class="who"><div class="name">' + (x.email ? (mail ? '<a href="' + esc(mail) + '">' + esc(x.email) + '</a>' : esc(x.email)) : 'No email') + '</div>' +
+      (x.email ? '' : '<div class="meta"><span>given before emails were required</span></div>') + '</div>' +
+      '<span class="when" title="' + esc(fullDate(x.created_at)) + '">' + ago(x.created_at) + '</span></div></article>';
+  }
+
   function render() {
-    var p = data.pending.length, a = data.approved.length, m = data.messages.length;
-    $('s-pending').textContent = p; $('s-approved').textContent = a; $('s-messages').textContent = m; $('s-thumbs').textContent = data.thumbs;
-    $('t-pending').textContent = p; $('t-approved').textContent = a; $('t-messages').textContent = m;
+    var p = data.pending.length, a = data.approved.length, m = data.messages.length, th = data.thumbs.length;
+    $('s-pending').textContent = p; $('s-approved').textContent = a; $('s-messages').textContent = m; $('s-thumbs').textContent = th;
+    $('t-pending').textContent = p; $('t-approved').textContent = a; $('t-messages').textContent = m; $('t-thumbs').textContent = th;
     $('hot-dot').hidden = !p;
     document.querySelector('.stat[data-go="pending"]').classList.toggle('hot', p > 0);
     $('summary').textContent = p
@@ -295,7 +310,7 @@
     $('hint').textContent = HINTS[tab];
     var rows = data[tab];
     $('list').innerHTML = rows.length
-      ? rows.map(function (x) { return tab === 'messages' ? messageCard(x) : personCard(x, tab); }).join('')
+      ? rows.map(function (x) { return tab === 'messages' ? messageCard(x) : tab === 'thumbs' ? thumbCard(x) : personCard(x, tab); }).join('')
       : '<div class="empty"><b>' + EMPTY[tab][0] + '</b><span>' + EMPTY[tab][1] + '</span></div>';
   }
 
