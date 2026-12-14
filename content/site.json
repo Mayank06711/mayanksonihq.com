@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Mayank Soni · Software Engineer",
-    "description": "Software engineer in Bengaluru. I take hard problems apart and build the systems that solve them. AI products, voice agents, end-to-end platforms.",
+    "description": "Software engineer in Bengaluru. I take hard problems apart and build the systems that solve them: AI systems, backends that hold up in production, and the apps on top.",
     "domain": "https://mayanksonihq.com",
     "email": "hi@mayanksonihq.com",
     "links": {
@@ -14,10 +14,11 @@
     }
   },
   "hero": {
-    "eyebrow": "BENGALURU, INDIA",
+    "eyebrow": "Hello, I'm",
     "name": "Mayank Soni",
-    "tagline": "Software engineer. I take hard problems apart and build the systems that solve them.",
-    "subline": "AI products, voice agents, end-to-end platforms.",
+    "role": "Software Engineer",
+    "tagline": "I take hard problems apart and build the systems that solve them: AI systems, backends that hold up in production, and the apps on top.",
+    "subline": "Based in Bengaluru, India.",
     "ctaPrimary": {
       "label": "See the work",
       "href": "#work"
@@ -25,26 +26,57 @@
     "ctaSecondary": {
       "label": "Contact",
       "href": "#contact"
+    },
+    "badges": {
+      "count": {
+        "value": "1",
+        "label": "YC startup"
+      },
+      "metric": {
+        "value": "+50%",
+        "label": "Payment throughput · ClickPe"
+      }
     }
   },
-  "credStrip": [
+  "workedWith": [
     "ClickPe · YC W23",
     "RedBlox",
+    "Cerno",
+    "Rolaa AI"
+  ],
+  "credStrip": [
+    "ClickPe · YC W23",
+    "RedBlox · now",
     "Cerno · lead engineer",
     "Rolaa AI · ex co-founder"
   ],
   "whatIDo": [
     {
-      "k": "AI systems.",
-      "s": "Voice agents, autonomous agents, RAG platforms that hold up in production."
+      "k": "AI systems",
+      "s": "Voice agents, autonomous agents and RAG platforms that hold up in production.",
+      "tags": [
+        "LiveKit",
+        "LangGraph",
+        "RAG"
+      ]
     },
     {
-      "k": "Full-stack platforms.",
-      "s": "Event-driven, multi-tenant backends with Next.js and React on top."
+      "k": "Backend systems",
+      "s": "Payment flows that recover on their own, event pipelines at 5K+ events a day, and serverless APIs on AWS.",
+      "tags": [
+        "Temporal",
+        "Kafka",
+        "AWS Lambda"
+      ]
     },
     {
-      "k": "Hard problems.",
-      "s": "Breaking messy problems into smaller ones and shipping the fix end to end."
+      "k": "Full-stack products",
+      "s": "Web and mobile apps built end to end, like Cerno: Next.js and React Native on top of the API.",
+      "tags": [
+        "Next.js",
+        "React Native",
+        "FastAPI"
+      ]
     }
   ],
   "projectCards": [
@@ -88,6 +120,20 @@
           "w": 393,
           "h": 852
         }
+      ],
+      "stats": [
+        {
+          "value": "13",
+          "label": "European banks supported"
+        },
+        {
+          "value": "500",
+          "label": "live users right after launch"
+        },
+        {
+          "value": "<35 ms",
+          "label": "warm API p50"
+        }
       ]
     },
     {
@@ -99,7 +145,8 @@
         "Playwright",
         "SSE"
       ],
-      "repo": "https://github.com/Mayank06711/axo-agent"
+      "repo": "https://github.com/Mayank06711/axo-agent",
+      "icon": "globe"
     },
     {
       "slug": "health-desk-ai",
@@ -110,7 +157,8 @@
         "Deepgram",
         "Cartesia"
       ],
-      "repo": "https://github.com/Mayank06711/health-desk-ai"
+      "repo": "https://github.com/Mayank06711/health-desk-ai",
+      "icon": "mic"
     },
     {
       "slug": "ai-language-tutor",
@@ -121,7 +169,8 @@
         "FSM",
         "SQLite"
       ],
-      "repo": "https://github.com/Mayank06711/ai-language-tutor"
+      "repo": "https://github.com/Mayank06711/ai-language-tutor",
+      "icon": "language"
     },
     {
       "slug": "expense-tracker",
@@ -132,9 +181,11 @@
         "PostgreSQL",
         "React"
       ],
-      "repo": "https://github.com/Mayank06711/expense-tracker"
+      "repo": "https://github.com/Mayank06711/expense-tracker",
+      "icon": "wallet"
     }
   ],
+  "storiesHeading": "Backends that hold up when things go wrong.",
   "stories": [
     {
       "title": "Payments that recover on their own",
@@ -148,7 +199,8 @@
           "banking rails"
         ]
       ],
-      "keyNode": "Temporal workflows"
+      "keyNode": "Temporal workflows",
+      "where": "ClickPe · YC W23"
     },
     {
       "title": "One slow tenant can't block the rest",
@@ -162,7 +214,8 @@
           "out"
         ]
       ],
-      "keyNode": "breaker"
+      "keyNode": "breaker",
+      "where": "RedBlox"
     }
   ],
   "rolaa": {
@@ -193,7 +246,22 @@
       "url": "https://www.linkedin.com/in/harsh-srivastav123/"
     }
   },
-  "about": "I'm Mayank. I started in backend, built payment orchestration at ClickPe (YC W23), co-founded Rolaa AI and took it to 500 beta users, and now I build production AI systems at RedBlox. I like problems that are messy at the start and simple by the time I'm done.",
+  "aboutHeading": "Messy at the start, simple by the time I'm done.",
+  "about": "I'm Mayank, a software engineer in Bengaluru. I started in backend, built payment orchestration at ClickPe (YC W23), co-founded Rolaa AI and took it to 500 beta users, and built Cerno end to end as its lead engineer. Today I build production AI systems at RedBlox. I like problems that are messy at the start and simple by the time I'm done.",
+  "stats": [
+    {
+      "value": "1",
+      "label": "YC startup"
+    },
+    {
+      "value": "500",
+      "label": "Beta users · Rolaa AI"
+    },
+    {
+      "value": "5K+",
+      "label": "Events a day · RedBlox"
+    }
+  ],
   "beliefs": [
     {
       "b": "Truth lives in the database, not the prompt.",
@@ -206,6 +274,78 @@
     {
       "b": "Economics is an engineering constraint.",
       "r": "we shut Rolaa down over unit economics, on purpose"
+    }
+  ],
+  "experience": [
+    {
+      "name": "RedBlox",
+      "meta": "Production AI systems",
+      "tag": "Now",
+      "line": "RAG pipelines and a multi-tenant AI platform for WhatsApp and Telegram, built so one slow tenant can't block the rest. 5K+ events a day."
+    },
+    {
+      "name": "Cerno",
+      "meta": "Lead engineer",
+      "tag": "",
+      "line": "A money app for people new to the UK, built end to end: the backend and infrastructure on AWS, the web app, the mobile app and the public websites."
+    },
+    {
+      "name": "Rolaa AI",
+      "meta": "Co-founder",
+      "tag": "Founder",
+      "line": "Co-founded a meeting-intelligence product and took it to 500 beta users, then stopped it on purpose when the unit economics didn't work."
+    },
+    {
+      "name": "ClickPe",
+      "meta": "YC W23",
+      "tag": "",
+      "line": "Owned orchestration for long-running payment flows on Temporal. Throughput went up 50% with fewer failures."
+    }
+  ],
+  "tech": [
+    {
+      "area": "Backend",
+      "items": [
+        "Python",
+        "FastAPI",
+        "Node.js",
+        "TypeScript",
+        "PostgreSQL",
+        "Redis",
+        "Kafka",
+        "Temporal"
+      ]
+    },
+    {
+      "area": "AI and agents",
+      "items": [
+        "LangGraph",
+        "LangChain",
+        "RAG pipelines",
+        "OpenAI",
+        "Claude",
+        "Gemini"
+      ]
+    },
+    {
+      "area": "Voice AI",
+      "items": [
+        "LiveKit",
+        "Deepgram",
+        "Cartesia",
+        "WebRTC"
+      ]
+    },
+    {
+      "area": "Product and cloud",
+      "items": [
+        "Next.js",
+        "React",
+        "React Native",
+        "AWS Lambda",
+        "Docker",
+        "Cloudflare Workers"
+      ]
     }
   ],
   "writing": [
@@ -234,7 +374,7 @@
     "cta": "Book a slot"
   },
   "people": {
-    "heading": "People",
+    "heading": "What people say",
     "invite": "Worked with me? Share a note",
     "seed": [
       {
@@ -258,7 +398,7 @@
     ]
   },
   "contact": {
-    "heading": "Contact",
+    "heading": "Building something worth solving?",
     "line": "Work with me if you're building something worth solving, whether that's inside a large company or a startup taking shape.",
     "linkedinLine": "Full work history on LinkedIn",
     "hireLine": "Open to full-time roles and serious project engagements."
