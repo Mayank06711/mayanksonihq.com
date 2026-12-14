@@ -48,7 +48,7 @@ function buildKb(): string {
     `TAGLINE: ${site.hero.tagline} ${site.hero.subline}`,
     `BACKGROUND: ${site.credStrip.join(' | ')}`,
     `WHAT HE DOES: ${site.whatIDo.map((w) => `${w.k} ${w.s}`).join(' ')}`,
-    `EXPERIENCE, most recent first: ${site.experience
+    `EXPERIENCE (RedBlox is his current role): ${site.experience
       .map((e) => `${e.name} (${e.meta}${e.tag ? `, ${e.tag}` : ''})${e.line ? `: ${e.line}` : ''}`)
       .join(' | ')}.`,
     `SKILLS BY AREA. AI and agents: LangGraph, LangChain, RAG pipelines, autonomous and reasoning agents, prompt and eval design, OpenAI, Claude and Gemini APIs, Claude Code as a daily tool (used in axo-agent, the tutor, and RedBlox RAG work). Voice AI: LiveKit, Deepgram, Cartesia, WebRTC, VAD and semantic turn detection, latency engineering (used in health-desk-ai and ai-language-tutor). Backend: Python, FastAPI, Node.js, TypeScript, Kafka, Redis, PostgreSQL, Temporal workflows, AWS Lambda, event-driven and multi-tenant architecture (used at ClickPe, RedBlox, Rolaa, and the Cerno backend on AWS). Frontend and mobile: React, Next.js, React Native (used in Rolaa, the Cerno web and mobile apps, and project frontends). Infra and delivery: Docker, Cloudflare Workers and Pages, testing and evals as first-class work.`,
