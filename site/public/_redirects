@@ -1,0 +1,3 @@
+# Short address for the private admin page (it asks for the admin key).
+/admin  https://mayanks-dev-api.rolaa-ai12345.workers.dev/admin  302
+/admin/ https://mayanks-dev-api.rolaa-ai12345.workers.dev/admin  302
