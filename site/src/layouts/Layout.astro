@@ -105,6 +105,8 @@ const ld = {
     </div>
 
     <script>
+      import { API_BASE as API } from '../lib/api';
+
       // theme toggle
       document.getElementById('theme-toggle')?.addEventListener('click', () => {
         const el = document.documentElement;
@@ -130,7 +132,6 @@ const ld = {
       const launcher = document.getElementById('ask-launcher');
       const panel = document.getElementById('ask-panel');
       const messages = document.getElementById('ask-messages');
-      const API = import.meta.env.PUBLIC_API_BASE ?? '';
       launcher?.addEventListener('click', () => { panel!.hidden = false; launcher!.hidden = true; document.getElementById('ask-input')?.focus(); });
       document.getElementById('ask-close')?.addEventListener('click', () => { panel!.hidden = true; launcher!.hidden = false; });
       const scrollChat = () => messages!.scrollTo({ top: messages!.scrollHeight, behavior: 'smooth' });

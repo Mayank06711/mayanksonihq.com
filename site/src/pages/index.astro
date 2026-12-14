@@ -237,6 +237,8 @@ const links = site.meta.links;
   </section>
 
   <script>
+    import { API_BASE as API } from '../lib/api';
+
     // Rolaa expand/collapse
     const toggle = document.getElementById('rolaa-toggle');
     const story = document.getElementById('rolaa-story');
@@ -271,7 +273,6 @@ const links = site.meta.links;
       }
       status.textContent = 'sending...';
       try {
-        const API = import.meta.env.PUBLIC_API_BASE ?? '';
         const res = await fetch(`${API}/api/contact`, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
