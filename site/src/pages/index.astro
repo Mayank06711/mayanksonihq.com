@@ -1,123 +1,216 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Pipeline from '../components/Pipeline.astro';
+import Icon from '../components/Icon.astro';
 import site from '../../../content/site.json';
+import '../styles/home.css';
 
-const { hero, credStrip, whatIDo, projectCards, stories, rolaa, about, beliefs, writing, officeHours, people, contact } = site;
+const {
+  hero, workedWith, whatIDo, projectCards, storiesHeading, stories, rolaa, aboutHeading, about, stats,
+  beliefs, experience, tech, writing, officeHours, people, contact,
+} = site;
 const links = site.meta.links;
+const featured = projectCards.find((p) => p.featured)!;
+const others = projectCards.filter((p) => !p.featured);
+const buildIcons = ['bot', 'server', 'layout'];
+const techIcons = ['server', 'bot', 'mic', 'cloud'];
+const initials = (name: string) => name.replace(/[^A-Za-z ]/g, '').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+const appLink = 'links' in featured ? featured.links.find((l) => l.label === 'app') : undefined;
+const siteLinks = 'links' in featured ? featured.links.filter((l) => l.label !== 'app') : [];
+
+// drops around the search bar: position in % of the bar box, size in px, delay
+const drops = [
+  { x: '.7%', y: '28.6%', s: 18, d: '.05s' }, { x: '15%', y: '0%', s: 22, d: '.18s' },
+  { x: '53.6%', y: '-5.7%', s: 12, d: '.3s' }, { x: '91.8%', y: '0%', s: 24, d: '.12s' },
+  { x: '99%', y: '42.9%', s: 14, d: '.4s' }, { x: '89.3%', y: '84.3%', s: 20, d: '.24s' },
+  { x: '26.8%', y: '90%', s: 12, d: '.36s' }, { x: '-1.1%', y: '74.3%', s: 26, d: '.08s' },
+  { x: '23.2%', y: '31.4%', s: 8, d: '.5s' }, { x: '72.1%', y: '64.3%', s: 7, d: '.56s' },
+];
 ---
 <Layout>
-  <!-- 1 · HERO -->
-  <section class="no-rule hero">
-    <div class="wrap hero-grid">
-      <div>
-        <p class="label">{hero.eyebrow}</p>
-        <h1 class="display">{hero.name}</h1>
-        <p class="lede">{hero.tagline}</p>
-        <p class="muted subline">{hero.subline}</p>
-        <div class="hero-ctas">
-          <a class="btn btn-solid" href={hero.ctaPrimary.href}>{hero.ctaPrimary.label}</a>
-          <a class="btn btn-ghost" href={hero.ctaSecondary.href}>{hero.ctaSecondary.label}</a>
-        </div>
-        <a id="hero-thumbs" class="hero-thumbs mono" href="#people" hidden>
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
-          <span id="hero-thumbs-text"></span>
-        </a>
-      </div>
-      <div class="hero-media">
-        <img
-          src="/img/mayank.jpeg"
-          alt="Mayank Soni"
-          width="413"
-          height="531"
-          fetchpriority="high"
-          decoding="async"
-        />
-      </div>
-    </div>
-    <div class="cred hairline-top">
-      <div class="wrap mono cred-row">
-        {credStrip.map((c, i) => (
-          <>
-            {i > 0 && <span class="cred-sep" aria-hidden="true">|</span>}
-            <span>{c}</span>
-          </>
-        ))}
-      </div>
-    </div>
-  </section>
+  <div class="wrap home-stack">
+    <!-- 1 · HERO -->
+    <section class="hero" id="hero" aria-label="Introduction">
+      <div class="blob a" aria-hidden="true"></div><div class="blob b" aria-hidden="true"></div>
+      <div class="blob c" aria-hidden="true"></div><div class="blob d" aria-hidden="true"></div>
+      <div class="orb o1" aria-hidden="true"></div><div class="orb o2" aria-hidden="true"></div>
+      <div class="orb o3" aria-hidden="true"></div><div class="orb o4" aria-hidden="true"></div>
 
-  <!-- 2 · WHAT I DO -->
-  <section class="reveal slim">
-    <div class="wrap grid3 stagger">
-      {whatIDo.map((p) => (
+      <div class="hero-grid">
         <div>
-          <h3>{p.k}</h3>
-          <p class="muted">{p.s}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <!-- 3 · PROJECTS -->
-  <section id="work" class="reveal">
-    <div class="wrap">
-      <p class="label">Things I've built</p>
-      <div class="grid2 cards stagger">
-        {projectCards.map((p) => (
-          <article class={p.featured ? 'card card-featured' : 'card'}>
-            <div class="card-text">
-              <h3>{p.name}</h3>
-              {p.role && <p class="mono card-role">{p.role}</p>}
-              <p class="muted">{p.hook}</p>
-              <ul class="chips">
-                {p.chips.map((c) => <li class="chip">{c}</li>)}
-              </ul>
-              <p class="card-links">
-                <a href={`/projects/${p.slug}`}>case study</a>
-                {p.repo && <a href={p.repo}>code</a>}
-                {p.live && <a href={p.live}>live</a>}
-                {'links' in p && p.links.map((l) => <a href={l.href}>{l.label}</a>)}
-              </p>
+          <div class="search" id="search">
+            <svg class="water" viewBox="0 0 560 132" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" style="stop-color: var(--w1); stop-opacity: .9" />
+                  <stop offset=".55" style="stop-color: var(--w2); stop-opacity: .85" />
+                  <stop offset="1" style="stop-color: var(--w3); stop-opacity: .9" />
+                </linearGradient>
+                <linearGradient id="wh" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset=".3" stop-color="#fff" stop-opacity=".9" />
+                  <stop offset=".75" stop-color="#fff" stop-opacity=".6" /><stop offset="1" stop-color="#fff" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <path fill="url(#wg)" d="M12 68 C 4 32, 70 14, 128 30 C 178 44, 206 2, 278 8 C 350 14, 370 42, 432 26 C 492 10, 562 30, 552 66 C 546 98, 502 118, 432 108 C 382 100, 352 130, 282 124 C 212 118, 182 102, 122 114 C 62 126, 18 102, 12 68 Z">
+                <animate class="wave" attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1; .45 0 .55 1"
+                  values="M12 68 C 4 32, 70 14, 128 30 C 178 44, 206 2, 278 8 C 350 14, 370 42, 432 26 C 492 10, 562 30, 552 66 C 546 98, 502 118, 432 108 C 382 100, 352 130, 282 124 C 212 118, 182 102, 122 114 C 62 126, 18 102, 12 68 Z;
+                          M12 66 C 6 36, 64 22, 124 24 C 184 26, 214 12, 282 16 C 350 20, 376 30, 436 20 C 496 12, 560 38, 552 64 C 544 94, 498 110, 430 114 C 380 118, 350 120, 280 118 C 210 116, 186 114, 124 120 C 64 124, 20 98, 12 66 Z;
+                          M12 68 C 4 32, 70 14, 128 30 C 178 44, 206 2, 278 8 C 350 14, 370 42, 432 26 C 492 10, 562 30, 552 66 C 546 98, 502 118, 432 108 C 382 100, 352 130, 282 124 C 212 118, 182 102, 122 114 C 62 126, 18 102, 12 68 Z" />
+              </path>
+              <path d="M44 40 C 100 24, 170 34, 250 20 C 320 10, 400 32, 470 24 C 500 21, 520 26, 534 36" fill="none" stroke="url(#wh)" stroke-width="3" stroke-linecap="round" />
+            </svg>
+            <div class="bar glass solid" data-liquid>
+              <svg class="lock" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+              <span class="addr" id="addr" aria-hidden="true"><span class="scheme">https://</span>mayanksonihq.com</span>
+              <span class="caret" aria-hidden="true"></span>
+              <span class="sp"></span><span class="div" aria-hidden="true"></span>
+              <button class="go" id="go" type="button" data-ask aria-label="Ask my AI about Mayank">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+              </button>
             </div>
-            {p.screens && (
-              <a class="card-shots" href={`/projects/${p.slug}`} aria-label={`${p.name} screens`}>
-                {p.screens.map((s) => (
-                  <img class={`shot shot-${s.kind}`} src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" decoding="async" />
-                ))}
+            {drops.map((d) => (
+              <span class="drop" data-liquid aria-hidden="true" style={`--x:${d.x};--y:${d.y};--s:${d.s}px;--d:${d.d}`}></span>
+            ))}
+          </div>
+
+          <div class="intro">
+            <p class="eyebrow ri">{hero.eyebrow}</p>
+            <h1 class="display ri">{hero.name}</h1>
+            <p class="role ri">{hero.role}</p>
+            <p class="tag ri">{hero.tagline}</p>
+            <div class="ctas ri">
+              <a class="btn btn-solid" href={hero.ctaPrimary.href}>{hero.ctaPrimary.label} <span aria-hidden="true">↗</span></a>
+              <a class="pill glass" data-liquid href={hero.ctaSecondary.href}>{hero.ctaSecondary.label} <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="ri">
+              <a id="hero-thumbs" class="hero-thumbs glass" data-liquid href="#people">
+                <Icon name="thumbs" size={15} />
+                <span id="hero-thumbs-text">Give a thumbs up</span>
               </a>
-            )}
+            </div>
+            <div class="worked ri">
+              <small>Worked with</small>
+              <ul>{workedWith.map((w) => <li>{w}</li>)}</ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="visual" id="visual">
+          <div class="photo" id="photo">
+            <img src="/img/mayank.jpeg" alt="Mayank Soni" width="413" height="531" fetchpriority="high" decoding="async" />
+          </div>
+          <div class="badge-wrap">
+            <div class="badge yc glass solid" data-liquid data-blur="3"><b>{hero.badges.count.value}</b><span>{hero.badges.count.label}</span></div>
+            <button class="badge ai glass solid" type="button" data-liquid data-blur="3" data-ask>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z" /></svg>
+              Ask my AI
+            </button>
+            <div class="badge tp glass solid" data-liquid data-blur="3">
+              <span>{hero.badges.metric.label}</span><b>{hero.badges.metric.value}</b>
+              <svg viewBox="0 0 170 34" fill="none" aria-hidden="true"><path d="M2 30 L30 26 L52 28 L76 16 L98 20 L124 8 L168 3" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 · WHAT I BUILD -->
+    <section class="panel reveal" aria-labelledby="build-title">
+      <p class="label">What I build</p>
+      <h2 class="sec-title" id="build-title">AI, backends, and the product on top.</h2>
+      <div class="grid3 stagger build-cards">
+        {whatIDo.map((w, i) => (
+          <article class="card lift build-card">
+            <span class="ic"><Icon name={buildIcons[i] ?? 'layout'} /></span>
+            <h3>{w.k}</h3>
+            <p>{w.s}</p>
+            <p class="tags">{w.tags.join(' · ')}</p>
           </article>
         ))}
       </div>
-      <p class="more-gh"><a href={links.github}>more on GitHub</a></p>
-    </div>
-  </section>
+    </section>
 
-  <!-- 4 · STORIES -->
-  <section class="reveal">
-    <div class="wrap">
+    <!-- 3 · SELECTED WORK -->
+    <section id="work" class="panel reveal" aria-labelledby="work-title">
+      <div class="sec-head">
+        <div>
+          <p class="label">Selected work</p>
+          <h2 id="work-title">Things I've built.</h2>
+        </div>
+        <a class="btn btn-ghost" href={links.github}>More on GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+
+      <article class="card feat">
+        <div>
+          <span class="chip feat-chip">Featured · {featured.role}</span>
+          <h3>{featured.name}</h3>
+          <p class="hook">{featured.hook}</p>
+          {'stats' in featured && (
+            <div class="feat-stats">
+              {featured.stats.map((s) => <div><b>{s.value}</b><span>{s.label}</span></div>)}
+            </div>
+          )}
+          <div class="feat-ctas">
+            <a class="btn btn-solid" href={`/projects/${featured.slug}`}>Read the case study</a>
+            {appLink && <a class="btn btn-ghost" href={appLink.href}>Open the app <span aria-hidden="true">↗</span></a>}
+          </div>
+          {siteLinks.length > 0 && (
+            <p class="feat-sites">Public sites: {siteLinks.map((l, i) => <>{i > 0 && ' · '}<a href={l.href}>{l.label}</a></>)}</p>
+          )}
+        </div>
+        {'screens' in featured && (
+          <div>
+            <a class="shots" href={`/projects/${featured.slug}`} aria-label={`${featured.name} case study`}>
+              {featured.screens.map((s) => (
+                <img class={`shot-${s.kind}`} src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" decoding="async" />
+              ))}
+            </a>
+            <p class="shots-note">Designs from the product, shared with the founder's permission.</p>
+          </div>
+        )}
+      </article>
+
+      <div class="grid2 stagger proj-grid">
+        {others.map((p) => (
+          <article class="card lift proj">
+            <div class="proj-top">
+              <span class="ic"><Icon name={'icon' in p ? p.icon : 'layout'} /></span>
+              <h3>{p.name}</h3>
+            </div>
+            <p>{p.hook}</p>
+            <ul class="chips">{p.chips.map((c) => <li class="chip">{c}</li>)}</ul>
+            <p class="proj-links">
+              <a href={`/projects/${p.slug}`}>Case study <span aria-hidden="true">→</span></a>
+              {'repo' in p && p.repo && <a href={p.repo}>Code <span aria-hidden="true">↗</span></a>}
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- 4 · STORIES FROM WORK -->
+    <section class="panel reveal" aria-labelledby="stories-title">
       <p class="label">Two stories from work</p>
-      <div class="stories stagger">
+      <h2 class="sec-title" id="stories-title">{storiesHeading}</h2>
+      <div class="grid2 stagger stories">
         {stories.map((s) => (
-          <article class="story">
+          <article class="card story">
+            <p class="where">{s.where}</p>
             <h3>{s.title}</h3>
-            <p class="muted">{s.body}</p>
+            <p>{s.body}</p>
             <p class="punchline">{s.punchline}</p>
             <Pipeline rows={s.pipeline} keyNode={s.keyNode} />
           </article>
         ))}
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 5 · ROLAA: collapsed band, expands in place -->
-  <section id="rolaa" class="invert rolaa reveal">
-    <div class="wrap">
+    <!-- 5 · ROLAA: collapsed band, expands in place -->
+    <section id="rolaa" class="panel band rolaa reveal" aria-labelledby="rolaa-title">
       <p class="label">{rolaa.label}</p>
-      <h2>{rolaa.heading}</h2>
+      <h2 id="rolaa-title">{rolaa.heading}</h2>
       <p class="rolaa-line">{rolaa.line}</p>
-      <button id="rolaa-toggle" class="btn btn-ghost" aria-expanded="false" aria-controls="rolaa-story">
+      <button id="rolaa-toggle" class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="rolaa-story">
         {rolaa.cta} <span aria-hidden="true" class="chev">↓</span>
       </button>
       <div id="rolaa-story" class="rolaa-story" hidden>
@@ -133,58 +226,100 @@ const links = site.meta.links;
           ))}
         </div>
         <Pipeline rows={[["calendar", "bot", "pipeline", "intelligence", "integrations", "follow-ups"]]} keyNode="intelligence" />
-        <p class="rolaa-out"><a href={links.rolaa}>rolaa.ai</a> <span class="mono muted">still up</span></p>
+        <p class="rolaa-out"><a href={links.rolaa}>rolaa.ai</a> <span class="muted">still up</span></p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 6 · ABOUT -->
-  <section class="reveal">
-    <div class="wrap narrow">
-      <p class="label">About</p>
-      <p class="about-text">{about}</p>
-    </div>
-  </section>
+    <!-- 6 · ABOUT + BELIEFS -->
+    <section id="about" class="panel reveal" aria-labelledby="about-title">
+      <div class="about-grid">
+        <div>
+          <p class="label">About</p>
+          <h2 class="sec-title" id="about-title">{aboutHeading}</h2>
+          <p class="about-text">{about}</p>
+        </div>
+        <div class="stats stagger">
+          {stats.map((s) => <div class="card stat"><b>{s.value}</b><span>{s.label}</span></div>)}
+        </div>
+      </div>
+      <div class="beliefs">
+        <p class="label">Three things I believe</p>
+        <div class="belief-list stagger">
+          {beliefs.map((b) => (
+            <div class="card belief">
+              <h3>{b.b}</h3>
+              <p>{b.r}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
 
-  <!-- 7 · BELIEFS -->
-  <section class="reveal">
-    <div class="wrap">
-      <p class="label">Three things I believe</p>
-      <div class="stagger">
-        {beliefs.map((b) => (
-          <div class="belief hairline-top">
-            <h3>{b.b}</h3>
-            <span class="mono muted">{b.r}</span>
+    <!-- 7 · EXPERIENCE -->
+    <section id="experience" class="panel reveal" aria-labelledby="exp-title">
+      <div class="sec-head">
+        <div>
+          <p class="label">Experience</p>
+          <h2 id="exp-title">Where I've built things.</h2>
+        </div>
+        <a class="btn btn-ghost" href={links.linkedin}>Full history on LinkedIn <span aria-hidden="true">↗</span></a>
+      </div>
+      <ol class="exp stagger">
+        {experience.map((e) => (
+          <li class="card exp-row">
+            <span class="exp-mark" aria-hidden="true">{initials(e.name)}</span>
+            <div>
+              <h3>{e.name}<span class="exp-meta">{e.meta}</span></h3>
+              {e.line && <p>{e.line}</p>}
+            </div>
+            {e.tag ? <span class={e.tag === 'Now' ? 'exp-tag now' : 'exp-tag'}>{e.tag}</span> : <span></span>}
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- 8 · TECHNOLOGIES -->
+    <section id="stack" class="panel reveal" aria-labelledby="tech-title">
+      <p class="label">Technologies</p>
+      <h2 class="sec-title" id="tech-title">What I build with.</h2>
+      <div class="tech-grid stagger">
+        {tech.map((g, i) => (
+          <div class={i === 0 ? 'card tech-card lead' : 'card tech-card'}>
+            <h3><span class="ic"><Icon name={techIcons[i] ?? 'layout'} size={18} /></span>{g.area}</h3>
+            <ul class="chips">{g.items.map((t) => <li class="chip">{t}</li>)}</ul>
           </div>
         ))}
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 8 · WRITING + OFFICE HOURS -->
-  <section id="writing" class="reveal">
-    <div class="wrap explain-grid stagger">
-      <div>
-        <p class="label">I explain things</p>
-        {writing.map((w) => (
-          <p class="writing-row">
-            <a href={w.url}>{w.title}</a>
-            <span class="mono muted">{w.date} · {w.source}</span>
-          </p>
-        ))}
+    <!-- 9 · WRITING + MENTORSHIP -->
+    <section id="writing" class="panel reveal" aria-labelledby="writing-title">
+      <div class="explain-grid">
+        <div>
+          <p class="label">Writing</p>
+          <h2 class="sec-title" id="writing-title">I explain things.</h2>
+          <div class="writing-list">
+            {writing.map((w) => (
+              <p class="writing-row">
+                <a href={w.url}>{w.title}</a>
+                <span>{w.date} · {w.source}</span>
+              </p>
+            ))}
+          </div>
+        </div>
+        <div class="card office">
+          <span class="ic"><Icon name="calendar" /></span>
+          <h3>{officeHours.heading}</h3>
+          <p>{officeHours.text}</p>
+          <a class="btn btn-solid" href={links.topmate}>{officeHours.cta} <span aria-hidden="true">↗</span></a>
+        </div>
       </div>
-      <div class="office card">
-        <h3>{officeHours.heading}</h3>
-        <p class="muted">{officeHours.text}</p>
-        <a class="btn btn-solid" href={links.topmate}>{officeHours.cta}</a>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 9 · PEOPLE: seed quotes + approved visitor notes, thumbs up, share-a-note form -->
-  <section id="people" class="reveal">
-    <div class="wrap">
-      <p class="label">{people.heading}</p>
+    <!-- 10 · PEOPLE: seed quotes + approved visitor notes, thumbs up, share-a-note form -->
+    <section id="people" class="panel reveal" aria-labelledby="people-title">
+      <p class="label">People</p>
+      <h2 class="sec-title" id="people-title">{people.heading}</h2>
       <div class="people-marquee" aria-label="What people say">
         <div class="marquee-track" id="marquee-track" data-seed={people.seed.length}>
           {[0, 1].map((copy) =>
@@ -193,7 +328,7 @@ const links = site.meta.links;
                 <p>"{t.quote}"</p>
                 <footer>
                   <span class="mono muted">{t.name} · {t.via}</span>
-                  {t.url && <a class="mono proof" href={t.url}>view post ↗</a>}
+                  {t.url && <a class="mono proof" href={t.url} tabindex={copy === 1 ? -1 : undefined}>View post ↗</a>}
                 </footer>
               </blockquote>
             ))
@@ -202,9 +337,9 @@ const links = site.meta.links;
       </div>
       <div class="people-actions">
         <button id="thumbs-btn" class="btn btn-ghost thumbs" type="button" aria-pressed="false" aria-expanded="false" aria-controls="thumbs-form">
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+          <Icon name="thumbs" size={16} />
           <span id="thumbs-text">Thumbs up</span>
-          <span id="thumbs-count" class="mono muted"></span>
+          <span id="thumbs-count" class="muted"></span>
         </button>
         <button id="fb-open" class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="fb-card">{people.invite}</button>
       </div>
@@ -216,7 +351,7 @@ const links = site.meta.links;
         </div>
         <div id="ts-thumbs" class="ts-slot"></div>
       </form>
-      <p class="mono muted people-status" id="thumbs-status" role="status"></p>
+      <p class="people-status" id="thumbs-status" role="status"></p>
 
       <div id="fb-card" class="card fb-card" hidden>
         <h3>Share a note</h3>
@@ -255,21 +390,20 @@ const links = site.meta.links;
           </div>
           <div id="ts-feedback" class="ts-slot"></div>
           <button class="btn btn-solid" type="submit">Send note</button>
-          <p class="mono muted" id="fb-status" role="status"></p>
+          <p class="form-status" id="fb-status" role="status"></p>
         </form>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 10 · CONTACT -->
-  <section id="contact" class="reveal">
-    <div class="wrap">
-      <h2>{contact.heading}</h2>
-      <p class="muted contact-line">{contact.line}</p>
+    <!-- 11 · CONTACT -->
+    <section id="contact" class="panel reveal" aria-labelledby="contact-title">
+      <p class="label">Contact</p>
+      <h2 class="sec-title" id="contact-title">{contact.heading}</h2>
+      <p class="contact-line">{contact.line}</p>
 
-      <div class="hire card">
+      <div class="card hire">
         <h3>Hire me</h3>
-        <p class="muted hire-line">{contact.hireLine}</p>
+        <p class="hire-line">{contact.hireLine}</p>
         <div class="hire-grid">
           <form id="contact-form" method="post" action="/api/contact">
             <label for="cf-name">Name</label>
@@ -279,13 +413,16 @@ const links = site.meta.links;
             <label for="cf-msg">Message</label>
             <textarea id="cf-msg" name="message" rows="4" required></textarea>
             <button class="btn btn-solid" type="submit">Send</button>
-            <p class="mono muted" id="cf-status" role="status"></p>
+            <p class="form-status" id="cf-status" role="status"></p>
           </form>
           <div class="direct">
             <p class="label">Direct</p>
-            <p><a href={`mailto:${site.meta.email}`}>{site.meta.email}</a></p>
-            <p><a href={links.linkedin}>LinkedIn</a></p>
-            <p><a href={links.topmate}>book a call</a></p>
+            <div class="direct-list">
+              <a class="direct-item" href={`mailto:${site.meta.email}`}><span class="ic"><Icon name="mail" size={18} /></span><span><small>Email</small><b>{site.meta.email}</b></span></a>
+              <a class="direct-item" href={links.linkedin}><span class="ic"><Icon name="linkedin" size={18} /></span><span><small>LinkedIn</small><b>Mayank Soni</b></span></a>
+              <a class="direct-item" href={links.topmate}><span class="ic"><Icon name="calendar" size={18} /></span><span><small>Mentorship</small><b>Book a call</b></span></a>
+              <a class="direct-item" href={links.github}><span class="ic"><Icon name="github" size={18} /></span><span><small>GitHub</small><b>Mayank06711</b></span></a>
+            </div>
           </div>
         </div>
       </div>
@@ -304,13 +441,63 @@ const links = site.meta.links;
         </span>
       </div>
 
-      <p class="mono muted linkedin-line"><a href={links.linkedin}>{contact.linkedinLine}</a></p>
-    </div>
-  </section>
+      <p class="linkedin-line"><a href={links.linkedin}>{contact.linkedinLine}</a></p>
+    </section>
+  </div>
 
   <script>
     import { API_BASE as API } from '../lib/api';
     import { challenger, loadTurnstile } from '../lib/turnstile';
+
+    /* ---------- hero opening: type the address, drops fall, the intro fades in ----------
+       Once per visit, only with motion allowed. Without JS the finished hero is already there. */
+    const hero = document.getElementById('hero');
+    const addr = document.getElementById('addr');
+    const go = document.getElementById('go');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let played = false;
+    try { played = sessionStorage.getItem('intro-played') === '1'; } catch {}
+    if (hero && addr && !reduce && !played) {
+      try { sessionStorage.setItem('intro-played', '1'); } catch {}
+      const URL_TEXT = 'https://mayanksonihq.com';
+      const render = (n: number) => {
+        const s = URL_TEXT.slice(0, n);
+        addr.innerHTML = s.length > 8 ? `<span class="scheme">https://</span>${s.slice(8)}` : `<span class="scheme">${s}</span>`;
+      };
+      hero.classList.add('intro');
+      render(0);
+      void hero.offsetWidth;
+      hero.classList.add('drops-in');
+      let i = 0;
+      const done = () => {
+        go?.classList.add('pulse');
+        setTimeout(() => go?.classList.remove('pulse'), 700);
+        setTimeout(() => hero.classList.add('ready'), 150);
+      };
+      const step = () => {
+        render(++i);
+        if (i < URL_TEXT.length) setTimeout(step, 38 + Math.random() * 34);
+        else setTimeout(done, 220);
+      };
+      setTimeout(step, 350);
+    }
+
+    // a gentle tilt on the photo
+    const photo = document.getElementById('photo');
+    const visual = document.getElementById('visual');
+    if (photo && visual && !reduce && matchMedia('(hover: hover)').matches) {
+      visual.addEventListener('pointermove', (e) => {
+        const r = visual.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        photo.style.setProperty('--ry', `${x * 8}deg`);
+        photo.style.setProperty('--rx', `${-y * 8}deg`);
+      });
+      visual.addEventListener('pointerleave', () => {
+        photo.style.setProperty('--ry', '0deg');
+        photo.style.setProperty('--rx', '0deg');
+      });
+    }
 
     // Rolaa expand/collapse
     const toggle = document.getElementById('rolaa-toggle');
@@ -385,7 +572,7 @@ const links = site.meta.links;
       if (heroThumbs && heroThumbsText && n !== null) {
         heroThumbsText.textContent = n
           ? `${n} ${n === 1 ? 'person' : 'people'} gave a thumbs up${g ? '' : ' · add yours'}`
-          : 'be the first to give a thumbs up';
+          : 'Be the first to give a thumbs up';
         heroThumbs.hidden = false;
       }
     };
@@ -419,6 +606,7 @@ const links = site.meta.links;
         a.href = t.linkedin;
         a.rel = 'noopener nofollow';
         a.textContent = 'LinkedIn ↗';
+        if (hidden) a.tabIndex = -1;
         foot.append(a);
       }
       card.append(p, foot);
@@ -568,167 +756,4 @@ const links = site.meta.links;
       }
     });
   </script>
-
-  <style>
-    /* hero */
-    .hero { padding-top: clamp(24px, 5vw, 56px); padding-bottom: 0; }
-    .hero-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 48px; align-items: center; padding-bottom: clamp(48px, 7vw, 88px); }
-    .display { margin: 10px 0 18px; }
-    .subline { margin-top: 12px; }
-    .hero-ctas { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
-    .hero-thumbs { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 13px; color: var(--muted); text-decoration: none; }
-    .hero-thumbs:hover { color: var(--text); }
-    .hero-thumbs svg { flex-shrink: 0; }
-    .hero-media {
-      aspect-ratio: 3 / 4; border: 1px solid var(--hairline); border-radius: 6px;
-      background: var(--surface); overflow: hidden;
-    }
-    .hero-media img {
-      width: 100%; height: 100%; object-fit: cover;
-      filter: saturate(0.85);
-    }
-    .cred { padding: 14px 0; border-bottom: 1px solid var(--hairline); }
-    .cred-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; font-size: 12px; color: var(--muted); }
-    .cred-sep { color: var(--hairline); }
-
-    /* projects */
-    .cards { margin-top: 24px; }
-    .card { border: 1px solid var(--hairline); border-radius: 6px; padding: 24px; background: var(--surface); }
-    .card h3 { margin-bottom: 8px; }
-    .card .chips { margin: 14px 0; }
-    .card-links { display: flex; gap: 16px; font-size: 14px; }
-    .card-role { font-size: 12px; color: var(--muted); margin: -2px 0 10px; }
-    .card-featured {
-      grid-column: 1 / -1;
-      display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      gap: 32px; align-items: center;
-    }
-    .card-shots { position: relative; display: block; aspect-ratio: 1 / 0.73; }
-    .card-shots .shot {
-      position: absolute; height: auto; display: block;
-      border: 1px solid var(--hairline); background: #fff;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
-    }
-    .shot-web { top: 0; left: 0; width: 82%; border-radius: 6px; }
-    .shot-mobile { right: 0; bottom: 0; width: 25%; border-radius: 18px; }
-    @media (max-width: 820px) {
-      .card-featured { grid-template-columns: 1fr; gap: 24px; }
-    }
-    .more-gh { margin-top: 20px; text-align: right; font-size: 14px; }
-
-    /* stories */
-    .stories { display: grid; gap: 40px; margin-top: 24px; }
-    .story h3 { margin-bottom: 8px; }
-    .punchline { font-weight: 600; margin: 10px 0 16px; }
-
-    /* rolaa */
-    .rolaa h2 { margin: 10px 0 8px; max-width: 640px; }
-    .rolaa-line { margin-bottom: 22px; color: var(--invert-muted); }
-    .rolaa-story { margin-top: 36px; display: grid; gap: 32px; }
-    .rolaa-blocks { gap: 28px 40px; }
-    .rolaa-blocks p { margin-top: 6px; font-size: 15px; line-height: 1.65; }
-    .rolaa-out { font-size: 14px; display: flex; gap: 10px; align-items: baseline; }
-
-    /* about */
-    .about-text { font-size: clamp(18px, 2.2vw, 21px); line-height: 1.6; margin-top: 12px; }
-
-    /* beliefs */
-    .belief { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding: 20px 0; margin-top: 12px; }
-    .belief h3 { font-size: clamp(17px, 2vw, 21px); }
-    .belief .mono { text-align: right; flex-shrink: 0; max-width: 45%; }
-
-    /* writing + office hours */
-    .explain-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 48px; align-items: start; }
-    .writing-row { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--hairline); font-size: 15px; }
-    .office h3 { margin-bottom: 8px; }
-    .office .btn { margin-top: 16px; }
-
-    /* people: continuous marquee of real LinkedIn posts */
-    .people-marquee { overflow: hidden; margin-top: 24px; }
-    .marquee-track {
-      display: flex;
-      width: max-content;
-      animation: marquee 45s linear infinite;
-    }
-    .people-marquee:hover .marquee-track,
-    .people-marquee:focus-within .marquee-track { animation-play-state: paused; }
-    /* self-rendered quote cards: theme-perfect, never blank.
-       (LinkedIn iframes login-wall logged-out visitors; proof stays one click away.) */
-    .quote-card {
-      width: 380px;
-      margin-right: 24px;
-      padding: 26px;
-      background: var(--surface);
-      border: 1px solid var(--hairline); border-radius: 8px;
-      flex-shrink: 0;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
-    }
-    .quote-card p { font-size: 15px; line-height: 1.7; }
-    .quote-card footer { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
-    .quote-card .proof { color: var(--muted); width: max-content; }
-    .quote-card .proof:hover { color: var(--text); }
-    @keyframes marquee {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .marquee-track { animation: none; }
-      .people-marquee { overflow-x: auto; }
-    }
-    @media (max-width: 640px) {
-      .quote-card { width: 300px; padding: 20px; }
-    }
-    .people-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; align-items: center; }
-    .thumbs svg { flex-shrink: 0; }
-    .thumbs.given { border-color: var(--text); }
-    .thumbs.given svg { fill: currentColor; }
-    .thumbs:disabled { opacity: 0.6; cursor: progress; }
-    .people-status { margin-top: 10px; min-height: 1.4em; }
-    .thumbs-form { display: grid; gap: 8px; margin-top: 16px; max-width: 560px; }
-    .thumbs-form label { font-size: 14px; }
-    .thumbs-form label .muted { font-weight: 400; }
-    .thumbs-row { display: flex; gap: 10px; }
-    .thumbs-row input { flex: 1; min-width: 0; }
-    .thumbs-form button:disabled { opacity: 0.6; cursor: progress; }
-    @media (max-width: 640px) {
-      .thumbs-row { flex-direction: column; }
-      .thumbs-row .btn { align-self: flex-start; }
-    }
-    .ts-slot:empty { display: none; }
-    .ts-slot { margin-top: 10px; }
-    .fb-card { margin-top: 16px; padding: 28px; }
-    .fb-line { font-size: 14px; margin: 4px 0 18px; }
-    #fb-form { display: grid; gap: 14px; }
-    .fb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; }
-    .fb-field { display: grid; gap: 6px; }
-    .fb-field label .muted { font-weight: 400; }
-    #fb-form .btn { justify-self: start; }
-    #fb-form button:disabled { opacity: 0.6; cursor: progress; }
-    @media (max-width: 640px) {
-      .fb-grid { grid-template-columns: 1fr; }
-      .fb-card { padding: 20px; }
-    }
-
-    /* contact */
-    .contact-line { max-width: 560px; margin: 8px 0 28px; }
-    .hire { padding: 28px; }
-    .hire-line { font-size: 14px; margin-top: 4px; }
-    .hire-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 40px; margin-top: 14px; }
-    #contact-form { display: grid; gap: 10px; }
-    #contact-form .btn { justify-self: start; margin-top: 6px; }
-    .direct p { margin-top: 10px; font-size: 15px; }
-    .doors { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; align-items: center; }
-    .sponsor-embed { display: inline-flex; align-items: center; min-height: 44px; }
-    .linkedin-line { margin-top: 22px; font-size: 13px; }
-
-    @media (max-width: 780px) {
-      .hero-grid { grid-template-columns: 1fr; gap: 28px; }
-      .hero-media { aspect-ratio: 4 / 5; }
-      .explain-grid { grid-template-columns: 1fr; }
-      .hire-grid { grid-template-columns: 1fr; }
-      .belief { flex-direction: column; gap: 6px; }
-      .belief .mono { text-align: left; max-width: 100%; }
-      .writing-row { flex-direction: column; gap: 4px; }
-    }
-  </style>
 </Layout>

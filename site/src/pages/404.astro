@@ -5,12 +5,15 @@ import Layout from '../layouts/Layout.astro';
   <Fragment slot="head">
     <meta http-equiv="refresh" content="3;url=/" />
   </Fragment>
-  <div class="wrap nf">
-    <p class="label">404</p>
-    <h1 class="display">Looks like you found something I haven't learned yet.</h1>
-    <p class="muted">This page doesn't exist. Give me a moment, I learn fast.</p>
-    <p class="mono muted">taking you home in <span id="nf-count">3</span>...</p>
-    <p><a class="btn btn-solid" href="/">Go home now</a></p>
+  <div class="wrap">
+    <section class="panel nf">
+      <div class="nf-glow" aria-hidden="true"></div>
+      <p class="label">404</p>
+      <h1 class="display">Looks like you found something I haven't learned yet.</h1>
+      <p class="lede">This page doesn't exist. Give me a moment, I learn fast.</p>
+      <p class="muted count">Taking you home in <span id="nf-count">3</span>...</p>
+      <p><a class="btn btn-solid" href="/">Go home now</a></p>
+    </section>
   </div>
 
   <script>
@@ -28,8 +31,13 @@ import Layout from '../layouts/Layout.astro';
 </Layout>
 
 <style>
-  .nf { padding: 120px 24px; }
-  .nf .display { margin: 10px 0 14px; max-width: 720px; }
-  .nf .mono { margin-top: 18px; }
+  .nf { position: relative; overflow: hidden; isolation: isolate; padding-top: clamp(60px, 10vw, 120px); padding-bottom: clamp(60px, 10vw, 120px); }
+  .nf-glow {
+    position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(60% 90% at 100% 0%, color-mix(in srgb, var(--b2) 55%, transparent), transparent 70%),
+      radial-gradient(50% 80% at 0% 100%, color-mix(in srgb, var(--b1) 45%, transparent), transparent 70%);
+  }
+  .nf .display { margin: 10px 0 14px; max-width: 760px; font-size: clamp(36px, 6vw, 64px); }
+  .nf .count { margin-top: 18px; }
   .nf .btn { margin-top: 20px; }
 </style>
