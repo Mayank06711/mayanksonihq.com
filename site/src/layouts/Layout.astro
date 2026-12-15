@@ -64,6 +64,17 @@ const ld = {
     <meta property="og:image" content={`${site.meta.domain}/img/mayank.jpeg`} />
     <script type="application/ld+json" set:html={JSON.stringify(ld)} />
     <slot name="head" />
+    <!-- the page-to-page cross-fade opts in here, inline: Chrome decides before the stylesheet
+         arrives, so a rule in global.css alone was too late. The animations live in global.css. -->
+    <style is:inline>
+      @view-transition { navigation: auto; }
+      @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+    </style>
+    <!-- fetch a case study (or home) as soon as its link is hovered, so the cross-fade starts the
+         moment it is clicked. Prefetch only: no scripts run ahead of time. -->
+    <script type="speculationrules" is:inline>
+      { "prefetch": [{ "where": { "or": [{ "href_matches": "/projects/*" }, { "href_matches": "/" }] }, "eagerness": "moderate" }] }
+    </script>
     <script is:inline>
       // before the first paint: mark JS as alive (reveal animations only hide content under
       // html.js) and apply the visitor's colour theme. Sunrise is the default.
@@ -75,6 +86,25 @@ const ld = {
         if (T.indexOf(t) < 0) t = 'sunrise';
         d.setAttribute('data-theme', t);
         if (t === 'night') d.classList.add('dark');
+        // arriving through a page transition: whatever is already on screen shows at once, so it
+        // doesn't fade in a second time after the cross-fade (and the home intro is skipped)
+        addEventListener('load', function () { requestAnimationFrame(function () { d.classList.add('smooth-scroll'); }); });
+        addEventListener('pagereveal', function (e) {
+          if (!e.viewTransition) return;
+          d.classList.add('vt-in');
+          // coming back to /#work: be at the section before the first frame, so the cross-fade
+          // lands there and the project title flies into its card (the browser would only jump
+          // there once the transition is already showing the top of the page)
+          // (only for a clicked link: the Back button returns to wherever the page was scrolled)
+          var nav = window.navigation && window.navigation.activation;
+          var id = location.hash.slice(1), target = id && document.getElementById(decodeURIComponent(id));
+          if (target && !(nav && nav.navigationType === 'traverse')) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+          var els = document.querySelectorAll('.reveal');
+          for (var i = 0; i < els.length; i++) {
+            var r = els[i].getBoundingClientRect();
+            if (r.top < innerHeight && r.bottom > 0) els[i].classList.add('in', 'now');
+          }
+        });
       })();
     </script>
   </head>

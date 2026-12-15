@@ -69,6 +69,8 @@ const drops = [
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
               </button>
             </div>
+            <!-- what the bar "finds": suggestions while it types the name, answers to the questions -->
+            <div class="suggest glass solid" id="hero-suggest" aria-hidden="true"></div>
             {drops.map((d) => (
               <span class="drop" data-liquid aria-hidden="true" style={`--x:${d.x};--y:${d.y};--s:${d.s}px;--d:${d.d}`}></span>
             ))}
@@ -144,7 +146,7 @@ const drops = [
       <article class="card feat">
         <div>
           <span class="chip feat-chip">Featured · {featured.role}</span>
-          <h3>{featured.name}</h3>
+          <h3><span class="vt-title" style={`view-transition-name: title-${featured.slug}`}>{featured.name}</span></h3>
           <p class="hook">{featured.hook}</p>
           {'stats' in featured && (
             <div class="feat-stats">
@@ -176,7 +178,7 @@ const drops = [
           <article class="card lift proj">
             <div class="proj-top">
               <span class="ic"><Icon name={'icon' in p ? p.icon : 'layout'} /></span>
-              <h3>{p.name}</h3>
+              <h3><span class="vt-title" style={`view-transition-name: title-${p.slug}`}>{p.name}</span></h3>
             </div>
             <p>{p.hook}</p>
             <ul class="chips">{p.chips.map((c) => <li class="chip">{c}</li>)}</ul>
@@ -450,50 +452,75 @@ const drops = [
     import { API_BASE as API } from '../lib/api';
     import { challenger, loadTurnstile } from '../lib/turnstile';
 
-    /* ---------- hero opening: type the address, drops fall, the intro fades in ----------
-       Plays on every fresh visit to the page (not when coming back or jumping to a section),
-       only with motion allowed. Without JS the finished hero is already there. */
+    /* ---------- hero search bar ----------
+       Opening (fresh visits, motion allowed): drops fall, the address types itself, the intro fades in.
+       Then the bar keeps going like a search engine for as long as it is on screen: the address,
+       then "Mayank Soni" with suggestions filling in under it as it types, then two questions, each
+       answered under the bar, then back to the address and on to the next two questions.
+       It steps aside while the pointer is on the text below it, while the assistant is open, and
+       while the hero is off screen or the tab is hidden. Without JS the finished hero is there. */
     const hero = document.getElementById('hero');
     const addr = document.getElementById('addr');
     const go = document.getElementById('go');
     const bar = hero?.querySelector<HTMLElement>('.bar');
+    const sug = document.getElementById('hero-suggest');
+    const introText = hero?.querySelector<HTMLElement>('.intro');
+    const askPanel = document.getElementById('ask-panel');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const navEntry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-    const skipIntro = reduce || !!location.hash || navEntry?.type === 'back_forward';
+    // no opening when coming back, jumping to a section, or arriving through a page transition
+    const skipIntro = reduce || !!location.hash || navEntry?.type === 'back_forward' || document.documentElement.classList.contains('vt-in');
     const URL_TEXT = 'https://mayanksonihq.com';
-    // example questions the bar types after the address; clicking the bar asks the one showing
-    // short enough to fit the bar on a phone; the fuller question is what gets asked
+    const NAME = 'Mayank Soni';
+    // what a search engine would suggest while the name is being typed
+    const SUGGEST = ['mayank soni software engineer', 'mayank soni ai agents', 'mayank soni cerno', 'mayank soni bengaluru'];
+    // questions short enough to fit the bar on a phone; the fuller one is asked when the bar is
+    // clicked. The answers are plain facts from this site.
     const QUESTIONS = [
-      { show: 'What does he build?', ask: 'What does Mayank build?' },
-      { show: 'Is he open to roles?', ask: 'Is Mayank open to new opportunities?' },
-      { show: 'Tell me about Cerno', ask: 'Tell me about Cerno' },
-      { show: 'His backend work?', ask: 'What backend work has Mayank done?' },
+      { show: 'What does he build?', ask: 'What does Mayank build?',
+        answer: 'AI systems, backends that hold up in production, and the web and mobile apps on top.' },
+      { show: 'Is he open to roles?', ask: 'Is Mayank open to new opportunities?',
+        answer: 'Yes. He is open to full-time roles and serious project engagements.' },
+      { show: 'Tell me about Cerno', ask: 'Tell me about Cerno',
+        answer: 'As lead engineer, he built the backend on AWS, the web app and the mobile app.' },
+      { show: 'His backend work?', ask: 'What backend work has Mayank done?',
+        answer: 'Payment flows at ClickPe that raised throughput by 50%, and event pipelines at RedBlox that handle 5K+ events a day.' },
+      { show: 'Built any AI agents?', ask: 'What AI agents has Mayank built?',
+        answer: 'Yes: a voice agent that books hospital appointments, an agent that tests how AI-ready a website is, and a voice tutor.' },
     ];
+    const SEARCH_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';
+    const SPARK_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg>';
+
+    type Kind = 'url' | 'name' | 'q';
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-    let shownKind: 'url' | 'q' = 'url';
+    const make = (tag: string, cls?: string, text?: string) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text) n.textContent = text;
+      return n;
+    };
+    let shownKind: Kind = 'url';
     let shownText = URL_TEXT;
     let question: string | null = null;
 
-    const paint = (kind: 'url' | 'q', text: string) => {
+    const paint = (kind: Kind, text: string) => {
       if (!addr) return;
       addr.replaceChildren();
-      const lead = document.createElement('span');
       if (kind === 'url') {
-        lead.className = 'scheme';
-        lead.textContent = text.slice(0, 8);
-        addr.append(lead, document.createTextNode(text.slice(8)));
+        addr.append(make('span', 'scheme', text.slice(0, 8)), document.createTextNode(text.slice(8)));
+      } else if (kind === 'q') {
+        addr.append(make('span', 'ask-k', 'Ask'), document.createTextNode(text));
       } else {
-        lead.className = 'ask-k';
-        lead.textContent = 'Ask';
-        addr.append(lead, document.createTextNode(text));
+        addr.append(document.createTextNode(text));
       }
-      addr.classList.toggle('is-q', kind === 'q');
+      addr.classList.toggle('is-q', kind !== 'url');
       addr.scrollLeft = addr.scrollWidth; // keep the end of the line in view while typing
     };
-    const type = async (kind: 'url' | 'q', text: string) => {
+    const type = async (kind: Kind, text: string, onKey?: (typed: string) => void) => {
       for (let i = 1; i <= text.length; i++) {
         paint(kind, text.slice(0, i));
-        await wait((kind === 'url' ? 38 : 30) + Math.random() * 34);
+        onKey?.(text.slice(0, i));
+        await wait((kind === 'url' ? 38 : 36) + Math.random() * 40);
       }
       shownKind = kind;
       shownText = text;
@@ -505,31 +532,136 @@ const drops = [
         paint(shownKind, t);
         await wait(16);
       }
+      shownText = '';
     };
 
-    // the bar pauses while it is off screen or the tab is hidden
+    // when to step aside
     let heroVisible = true;
     if (hero && 'IntersectionObserver' in window) {
       new IntersectionObserver(([en]) => { heroVisible = en.isIntersecting; }).observe(hero);
     }
-    const idle = async () => { while (!heroVisible || document.hidden) await wait(500); };
+    let reading = false;
+    if (introText && matchMedia('(hover: hover)').matches) {
+      introText.addEventListener('pointerenter', () => { reading = true; closeSuggest(); });
+      introText.addEventListener('pointerleave', () => { reading = false; });
+    }
+    const paused = () => !heroVisible || document.hidden || reading || (!!askPanel && !askPanel.hidden);
+    const idle = async () => { while (paused()) await wait(300); };
+    // stay on the current step for a while, but give way at once if the bar should step aside
+    const hold = async (ms: number) => {
+      for (let t = 0; t < ms; t += 100) {
+        if (paused()) return;
+        await wait(100);
+      }
+    };
 
-    async function cycle() {
-      await wait(3400);
-      for (let i = 0; ; i++) {
+    // the box under the bar
+    const openSuggest = () => sug?.classList.add('open');
+    async function closeSuggest() {
+      if (!sug?.classList.contains('open')) return;
+      sug.classList.remove('open');
+      await wait(320);
+    }
+    // search suggestions: the part typed so far, then the rest of each suggestion in bold
+    let rows: { typed: HTMLElement; rest: HTMLElement; li: HTMLElement }[] = [];
+    const startSuggestions = () => {
+      if (!sug) return;
+      const list = make('ul', 'sg-list');
+      rows = SUGGEST.map((_, i) => {
+        const li = make('li');
+        li.style.setProperty('--i', String(i));
+        li.innerHTML = SEARCH_ICON;
+        const t = make('span', 'sg-t');
+        const typed = make('span');
+        const rest = make('b');
+        t.append(typed, rest);
+        li.append(t);
+        list.append(li);
+        return { typed, rest, li };
+      });
+      sug.replaceChildren(list);
+    };
+    const fillSuggestions = (typed: string) => {
+      const n = typed.length;
+      rows.forEach((r, i) => {
+        r.typed.textContent = SUGGEST[i].slice(0, n);
+        r.rest.textContent = SUGGEST[i].slice(n);
+      });
+    };
+    // an answer: a beat of "thinking" dots, then the words arrive one after another
+    const showAnswer = async (text: string) => {
+      if (!sug) return;
+      const box = make('div', 'sg-ans');
+      const head = make('p', 'sg-k');
+      head.innerHTML = SPARK_ICON;
+      head.append(make('span', '', "Mayank's AI"));
+      const body = make('div', 'sg-body');
+      const dots = make('span', 'sg-dots');
+      dots.append(make('i'), make('i'), make('i'));
+      const p = make('p', 'sg-a');
+      const words = text.split(' ');
+      words.forEach((w, i) => {
+        const s = make('span', '', w);
+        s.style.setProperty('--i', String(i));
+        p.append(s, document.createTextNode(' '));
+      });
+      const more = make('span', 'sg-more', 'Ask a follow-up →');
+      more.style.setProperty('--i', String(words.length));
+      body.append(p, dots);
+      box.append(head, body, more);
+      sug.replaceChildren(box);
+      openSuggest();
+      await wait(700);
+      box.classList.add('sg-live');
+      await wait(words.length * 30 + 400);
+    };
+    const pulse = () => {
+      go?.classList.add('pulse');
+      setTimeout(() => go?.classList.remove('pulse'), 600);
+    };
+
+    async function loop() {
+      let next = 0;
+      await hold(2600); // let the hero be read first
+      for (;;) {
+        // the name, with suggestions filling in as it types
         await idle();
         await erase();
-        const pick = QUESTIONS[i % QUESTIONS.length];
-        question = pick.ask;
-        await type('q', pick.show);
-        await wait(3800);
-        if ((i + 1) % QUESTIONS.length === 0) {
+        question = null;
+        startSuggestions();
+        await type('name', NAME, (typed) => {
+          fillSuggestions(typed);
+          if (typed.length === 2) openSuggest();
+        });
+        // the highlight walks down the list, as if picking one
+        for (let i = 0; i < 3 && !paused(); i++) {
+          await hold(i ? 520 : 700);
+          rows.forEach((r, k) => r.li.classList.toggle('on', k === i));
+        }
+        await hold(600);
+        await closeSuggest();
+
+        // two questions, each answered under the bar
+        for (let k = 0; k < 2; k++) {
+          const q = QUESTIONS[next++ % QUESTIONS.length];
           await idle();
           await erase();
-          question = null;
-          await type('url', URL_TEXT);
-          await wait(4500);
+          question = q.ask;
+          await type('q', q.show);
+          await wait(250);
+          pulse();
+          if (paused()) continue;
+          await showAnswer(q.answer);
+          await hold(3800);
+          await closeSuggest();
         }
+
+        // back to the address
+        await idle();
+        await erase();
+        question = null;
+        await type('url', URL_TEXT);
+        await hold(2800);
       }
     }
 
@@ -542,23 +674,25 @@ const drops = [
       await wait(350);
       await type('url', URL_TEXT);
       await wait(220);
-      go?.classList.add('pulse');
-      setTimeout(() => go?.classList.remove('pulse'), 700);
+      pulse();
       setTimeout(() => hero.classList.add('ready'), 150);
     }
 
     if (hero && addr) {
-      if (!skipIntro) intro().then(cycle);
-      else if (!reduce) cycle();
+      if (!skipIntro) intro().then(loop);
+      else if (!reduce) loop();
     }
 
-    // the search button, or a click anywhere on the bar, asks my AI (the question showing, if any)
+    // the search button, a click anywhere on the bar, or a click on the box under it asks my AI
+    // (the question showing, if any)
     const askFromBar = (e: Event) => {
       e.preventDefault();
+      closeSuggest();
       document.dispatchEvent(new CustomEvent('ask:open', { detail: { q: question ?? undefined } }));
     };
     go?.addEventListener('click', (e) => { e.stopPropagation(); askFromBar(e); });
     bar?.addEventListener('click', askFromBar);
+    sug?.addEventListener('click', askFromBar);
 
     // a soft light follows the pointer across the hero
     const spot = hero?.querySelector<HTMLElement>('.spot');
