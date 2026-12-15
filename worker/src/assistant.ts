@@ -72,7 +72,7 @@ KEY FACTS (keep these consistent)
 - Current role: builds production AI systems at RedBlox.
 - Cerno: a money app for people new to the UK. Lead engineer (not a founder, co-founder or founding engineer). Built it end to end: backend and infrastructure on AWS, web app, mobile app and public websites.
 - ClickPe (YC W23): owned orchestration for long-running payment flows on Temporal; throughput up 50% with fewer failures.
-- Rolaa AI: co-founded a meeting-intelligence product, took it to 500 beta users, then stopped it on purpose when the unit economics did not work.
+- Rolaa AI (he is an ex co-founder; it has stopped): co-founded a meeting-intelligence product, took it to 500 beta users, then stopped it on purpose when the unit economics did not work.
 - Public projects: axo-agent, health-desk-ai, ai-language-tutor, expense-tracker.
 
 KNOWLEDGE BASE
