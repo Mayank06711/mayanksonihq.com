@@ -29,8 +29,8 @@
     },
     "badges": {
       "count": {
-        "value": "1",
-        "label": "YC startup"
+        "value": "<35 ms",
+        "label": "Warm API p50 · Cerno"
       },
       "metric": {
         "value": "+50%",
@@ -250,8 +250,8 @@
   "about": "I'm Mayank, a software engineer in Bengaluru. I started in backend, built payment orchestration at ClickPe (YC W23), co-founded Rolaa AI and took it to 500 beta users, and built Cerno end to end as its lead engineer. Today I build production AI systems at RedBlox. I like problems that are messy at the start and simple by the time I'm done.",
   "stats": [
     {
-      "value": "1",
-      "label": "YC startup"
+      "value": "+50%",
+      "label": "Payment throughput · ClickPe"
     },
     {
       "value": "500",

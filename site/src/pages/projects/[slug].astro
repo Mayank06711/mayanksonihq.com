@@ -59,6 +59,10 @@ const linkLabel = (l: string) => (l === 'app' ? 'Open the app' : l);
       <section class="panel reveal">
         <p class="label">See it working</p>
         <VideoEmbed
+          src={'src' in p.video ? p.video.src : undefined}
+          poster={'poster' in p.video ? p.video.poster : undefined}
+          w={'w' in p.video ? p.video.w : undefined}
+          h={'h' in p.video ? p.video.h : undefined}
           youtubeId={'youtubeId' in p.video ? p.video.youtubeId : undefined}
           driveId={'driveId' in p.video ? p.video.driveId : undefined}
           title={`${p.name} demo`}

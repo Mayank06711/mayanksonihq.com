@@ -86,7 +86,10 @@
       "React"
     ],
     "video": {
-      "driveId": "1uLCYfex7XqzmICaCPpqdKYLbS-6t5wqt"
+      "src": "/video/axo-agent.mp4",
+      "poster": "/video/axo-agent.webp",
+      "w": 1916,
+      "h": 1184
     },
     "problem": [
       "AI agents are becoming real visitors: they browse sites, read docs, and try to complete whatever task their user gave them. Most websites have no idea how well they handle that, and the emerging standards for it (llms.txt, agents.json, structured data) are invisible unless you go looking.",
@@ -136,7 +139,10 @@
       "Simli"
     ],
     "video": {
-      "driveId": "1oZf-NfuX99ZItb1IUM1C4FUihszhd9sA"
+      "src": "/video/health-desk-ai.mp4",
+      "poster": "/video/health-desk-ai.webp",
+      "w": 1914,
+      "h": 1130
     },
     "problem": [
       "Hospital front desks answer the same calls all day: book, cancel, reschedule. A voice agent can take that load, but only if it behaves like a careful receptionist rather than a chatbot with a microphone.",
@@ -203,7 +209,10 @@
       "SQLite"
     ],
     "video": {
-      "driveId": "1MK7etkTbPNgy-OR7n2CEhQuyS1o9l9FS"
+      "src": "/video/ai-language-tutor.mp4",
+      "poster": "/video/ai-language-tutor.webp",
+      "w": 1920,
+      "h": 1200
     },
     "problem": [
       "Teaching is a harder conversation than answering. A receptionist agent completes a task and hangs up. A tutor has to run a lesson plan, switch between teaching, quizzing and clearing doubts, notice what you got wrong, and still remember it next week.",
