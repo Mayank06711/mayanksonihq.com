@@ -1,28 +1,83 @@
 ---
-// Click-to-load video embed: zero third-party JS until the visitor taps play.
-// Supports YouTube (youtubeId) and Google Drive (driveId) sources.
+// Demo video.
+// - Self-hosted (src): plays muted by itself as soon as it is on screen, with one
+//   "Tap for sound" button that restarts it from the beginning with sound.
+//   Visitors who ask for reduced motion get the poster and a normal play button.
+// - YouTube (youtubeId): click to load, then it plays (one click).
+// - Google Drive (driveId): kept for old entries; Drive's player cannot autoplay.
 interface Props {
+  src?: string;
+  poster?: string;
+  w?: number;
+  h?: number;
   youtubeId?: string;
   driveId?: string;
   title: string;
   placeholder?: boolean;
 }
-const { youtubeId, driveId, title, placeholder = false } = Astro.props;
-const src = driveId
+const { src, poster, w = 16, h = 9, youtubeId, driveId, title, placeholder = false } = Astro.props;
+const frame = driveId
   ? `https://drive.google.com/file/d/${driveId}/preview`
   : `https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1`;
 ---
-<div class="video-shell" data-src={src} data-title={title}>
-  <button class="video-poster" aria-label={`Play video: ${title}`}>
-    <span class="video-play" aria-hidden="true">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-    </span>
-    {placeholder && <span class="mono video-flag">placeholder video · real demo coming</span>}
-  </button>
-</div>
+{src ? (
+  <div class="video-shell native" style={`aspect-ratio: ${w} / ${h}`}>
+    <video
+      src={src}
+      poster={poster}
+      muted
+      playsinline
+      loop
+      controls
+      preload="metadata"
+      aria-label={title}
+      data-autoplay
+    ></video>
+    <button class="video-sound" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" /><path d="m23 9-6 6M17 9l6 6" /></svg>
+      Tap for sound
+    </button>
+  </div>
+) : (
+  <div class="video-shell" data-src={frame} data-title={title}>
+    <button class="video-poster" aria-label={`Play video: ${title}`}>
+      <span class="video-play" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+      </span>
+      {placeholder && <span class="mono video-flag">placeholder video · real demo coming</span>}
+    </button>
+  </div>
+)}
 
 <script>
-  document.querySelectorAll<HTMLElement>('.video-shell').forEach((shell) => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('.video-shell.native').forEach((shell) => {
+    const video = shell.querySelector('video')!;
+    const sound = shell.querySelector<HTMLButtonElement>('.video-sound')!;
+    let heard = false;
+    const syncButton = () => { sound.hidden = !video.muted; };
+    syncButton();
+    video.addEventListener('volumechange', syncButton);
+
+    sound.addEventListener('click', () => {
+      // the first time sound is turned on, start from the beginning so nothing is missed
+      if (!heard) { video.currentTime = 0; heard = true; }
+      video.muted = false;
+      video.loop = false;
+      // if a browser still refuses sound, keep it playing muted rather than stopping
+      video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
+    });
+
+    if (reduce || !('IntersectionObserver' in window)) return;
+    // play while on screen, pause when scrolled away (saves data, and the sound never plays unseen)
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) video.play().catch(() => {});
+      else video.pause();
+    }, { threshold: 0.35 }).observe(video);
+  });
+
+  document.querySelectorAll<HTMLElement>('.video-shell[data-src]').forEach((shell) => {
     shell.querySelector('.video-poster')?.addEventListener('click', () => {
       const iframe = document.createElement('iframe');
       iframe.src = shell.dataset.src ?? '';
@@ -36,24 +91,41 @@ const src = driveId
 
 <style>
   .video-shell {
+    position: relative;
     aspect-ratio: 16 / 9;
-    border: 1px solid var(--hairline);
-    border-radius: 6px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
     overflow: hidden;
-    background: var(--surface);
+    background: #0b0f17;
+    margin-top: 16px;
   }
-  .video-shell :global(iframe) { width: 100%; height: 100%; border: 0; }
+  .video-shell video, .video-shell :global(iframe) { display: block; width: 100%; height: 100%; border: 0; object-fit: contain; background: #0b0f17; }
+
+  .video-sound {
+    position: absolute; left: 50%; top: 18px; transform: translateX(-50%);
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px; border-radius: 999px; cursor: pointer;
+    font: 600 14px var(--font-sans); color: #0b0f17;
+    background: rgba(255, 255, 255, .88); border: 1px solid rgba(255, 255, 255, .9);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+    animation: sound-nudge 2.4s ease-in-out 1.2s 3;
+  }
+  .video-sound[hidden] { display: none; }
+  .video-sound:hover { background: #fff; }
+  @keyframes sound-nudge { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.06); } }
+
   .video-poster {
     width: 100%; height: 100%;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-    background: var(--surface); border: none; cursor: pointer; color: var(--text);
+    background: var(--card); border: none; cursor: pointer; color: var(--ink);
   }
   .video-play {
     width: 56px; height: 56px; border-radius: 50%;
-    background: var(--text); color: var(--bg);
+    background: var(--btn-bg); color: var(--btn-ink);
     display: inline-flex; align-items: center; justify-content: center;
     padding-left: 3px;
   }
-  .video-poster:hover .video-play { opacity: 0.85; }
+  .video-poster:hover .video-play { opacity: .85; }
   .video-flag { font-size: 12px; color: var(--muted); }
 </style>

@@ -35,6 +35,7 @@ const drops = [
       <div class="blob c" aria-hidden="true"></div><div class="blob d" aria-hidden="true"></div>
       <div class="orb o1" aria-hidden="true"></div><div class="orb o2" aria-hidden="true"></div>
       <div class="orb o3" aria-hidden="true"></div><div class="orb o4" aria-hidden="true"></div>
+      <div class="spot" aria-hidden="true"></div>
 
       <div class="hero-grid">
         <div>
@@ -64,7 +65,7 @@ const drops = [
               <span class="addr" id="addr" aria-hidden="true"><span class="scheme">https://</span>mayanksonihq.com</span>
               <span class="caret" aria-hidden="true"></span>
               <span class="sp"></span><span class="div" aria-hidden="true"></span>
-              <button class="go" id="go" type="button" data-ask aria-label="Ask my AI about Mayank">
+              <button class="go" id="go" type="button" aria-label="Ask my AI about Mayank">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
               </button>
             </div>
@@ -79,11 +80,11 @@ const drops = [
             <p class="role ri">{hero.role}</p>
             <p class="tag ri">{hero.tagline}</p>
             <div class="ctas ri">
-              <a class="btn btn-solid" href={hero.ctaPrimary.href}>{hero.ctaPrimary.label} <span aria-hidden="true">↗</span></a>
-              <a class="pill glass" data-liquid href={hero.ctaSecondary.href}>{hero.ctaSecondary.label} <span aria-hidden="true">↗</span></a>
+              <a class="btn btn-solid" data-magnetic href={hero.ctaPrimary.href}>{hero.ctaPrimary.label} <span aria-hidden="true">↗</span></a>
+              <a class="pill glass" data-liquid data-magnetic href={hero.ctaSecondary.href}>{hero.ctaSecondary.label} <span aria-hidden="true">↗</span></a>
             </div>
             <div class="ri">
-              <a id="hero-thumbs" class="hero-thumbs glass" data-liquid href="#people">
+              <a id="hero-thumbs" class="hero-thumbs glass" data-liquid data-magnetic href="#people">
                 <Icon name="thumbs" size={15} />
                 <span id="hero-thumbs-text">Give a thumbs up</span>
               </a>
@@ -450,36 +451,128 @@ const drops = [
     import { challenger, loadTurnstile } from '../lib/turnstile';
 
     /* ---------- hero opening: type the address, drops fall, the intro fades in ----------
-       Once per visit, only with motion allowed. Without JS the finished hero is already there. */
+       Plays on every fresh visit to the page (not when coming back or jumping to a section),
+       only with motion allowed. Without JS the finished hero is already there. */
     const hero = document.getElementById('hero');
     const addr = document.getElementById('addr');
     const go = document.getElementById('go');
+    const bar = hero?.querySelector<HTMLElement>('.bar');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let played = false;
-    try { played = sessionStorage.getItem('intro-played') === '1'; } catch {}
-    if (hero && addr && !reduce && !played) {
-      try { sessionStorage.setItem('intro-played', '1'); } catch {}
-      const URL_TEXT = 'https://mayanksonihq.com';
-      const render = (n: number) => {
-        const s = URL_TEXT.slice(0, n);
-        addr.innerHTML = s.length > 8 ? `<span class="scheme">https://</span>${s.slice(8)}` : `<span class="scheme">${s}</span>`;
-      };
+    const navEntry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const skipIntro = reduce || !!location.hash || navEntry?.type === 'back_forward';
+    const URL_TEXT = 'https://mayanksonihq.com';
+    // example questions the bar types after the address; clicking the bar asks the one showing
+    // short enough to fit the bar on a phone; the fuller question is what gets asked
+    const QUESTIONS = [
+      { show: 'What does he build?', ask: 'What does Mayank build?' },
+      { show: 'Is he open to roles?', ask: 'Is Mayank open to new opportunities?' },
+      { show: 'Tell me about Cerno', ask: 'Tell me about Cerno' },
+      { show: 'His backend work?', ask: 'What backend work has Mayank done?' },
+    ];
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    let shownKind: 'url' | 'q' = 'url';
+    let shownText = URL_TEXT;
+    let question: string | null = null;
+
+    const paint = (kind: 'url' | 'q', text: string) => {
+      if (!addr) return;
+      addr.replaceChildren();
+      const lead = document.createElement('span');
+      if (kind === 'url') {
+        lead.className = 'scheme';
+        lead.textContent = text.slice(0, 8);
+        addr.append(lead, document.createTextNode(text.slice(8)));
+      } else {
+        lead.className = 'ask-k';
+        lead.textContent = 'Ask';
+        addr.append(lead, document.createTextNode(text));
+      }
+      addr.classList.toggle('is-q', kind === 'q');
+      addr.scrollLeft = addr.scrollWidth; // keep the end of the line in view while typing
+    };
+    const type = async (kind: 'url' | 'q', text: string) => {
+      for (let i = 1; i <= text.length; i++) {
+        paint(kind, text.slice(0, i));
+        await wait((kind === 'url' ? 38 : 30) + Math.random() * 34);
+      }
+      shownKind = kind;
+      shownText = text;
+    };
+    const erase = async () => {
+      let t = shownText;
+      while (t.length) {
+        t = t.slice(0, -2);
+        paint(shownKind, t);
+        await wait(16);
+      }
+    };
+
+    // the bar pauses while it is off screen or the tab is hidden
+    let heroVisible = true;
+    if (hero && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([en]) => { heroVisible = en.isIntersecting; }).observe(hero);
+    }
+    const idle = async () => { while (!heroVisible || document.hidden) await wait(500); };
+
+    async function cycle() {
+      await wait(3400);
+      for (let i = 0; ; i++) {
+        await idle();
+        await erase();
+        const pick = QUESTIONS[i % QUESTIONS.length];
+        question = pick.ask;
+        await type('q', pick.show);
+        await wait(3800);
+        if ((i + 1) % QUESTIONS.length === 0) {
+          await idle();
+          await erase();
+          question = null;
+          await type('url', URL_TEXT);
+          await wait(4500);
+        }
+      }
+    }
+
+    async function intro() {
+      if (!hero || !addr) return;
       hero.classList.add('intro');
-      render(0);
+      paint('url', '');
       void hero.offsetWidth;
       hero.classList.add('drops-in');
-      let i = 0;
-      const done = () => {
-        go?.classList.add('pulse');
-        setTimeout(() => go?.classList.remove('pulse'), 700);
-        setTimeout(() => hero.classList.add('ready'), 150);
-      };
-      const step = () => {
-        render(++i);
-        if (i < URL_TEXT.length) setTimeout(step, 38 + Math.random() * 34);
-        else setTimeout(done, 220);
-      };
-      setTimeout(step, 350);
+      await wait(350);
+      await type('url', URL_TEXT);
+      await wait(220);
+      go?.classList.add('pulse');
+      setTimeout(() => go?.classList.remove('pulse'), 700);
+      setTimeout(() => hero.classList.add('ready'), 150);
+    }
+
+    if (hero && addr) {
+      if (!skipIntro) intro().then(cycle);
+      else if (!reduce) cycle();
+    }
+
+    // the search button, or a click anywhere on the bar, asks my AI (the question showing, if any)
+    const askFromBar = (e: Event) => {
+      e.preventDefault();
+      document.dispatchEvent(new CustomEvent('ask:open', { detail: { q: question ?? undefined } }));
+    };
+    go?.addEventListener('click', (e) => { e.stopPropagation(); askFromBar(e); });
+    bar?.addEventListener('click', askFromBar);
+
+    // a soft light follows the pointer across the hero
+    const spot = hero?.querySelector<HTMLElement>('.spot');
+    if (hero && spot && !reduce && matchMedia('(hover: hover)').matches) {
+      let f = 0;
+      hero.addEventListener('pointermove', (e) => {
+        if (f) return;
+        f = requestAnimationFrame(() => {
+          f = 0;
+          const r = hero.getBoundingClientRect();
+          spot.style.setProperty('--mx', `${e.clientX - r.left}px`);
+          spot.style.setProperty('--my', `${e.clientY - r.top}px`);
+        });
+      });
     }
 
     // a gentle tilt on the photo

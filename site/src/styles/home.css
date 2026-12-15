@@ -340,3 +340,22 @@
 @media (max-width: 860px) {
   .hire-grid { grid-template-columns: 1fr; }
 }
+
+/* pointer light, the clickable bar, the "Ask" label while it types questions */
+.hero .spot {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .5s ease;
+  background: radial-gradient(460px circle at var(--mx, 70%) var(--my, 30%), color-mix(in srgb, var(--b3) 55%, transparent), transparent 65%);
+}
+.hero:hover .spot { opacity: 1; }
+.hero .bar { cursor: pointer; transition: box-shadow .3s ease, transform .3s ease; }
+.hero .bar:hover { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent), 0 16px 40px color-mix(in srgb, var(--accent) 22%, transparent); }
+.hero .addr .ask-k {
+  display: inline-block; margin-right: 8px; padding: 2px 9px; border-radius: 999px; vertical-align: 1px;
+  font-size: .78em; font-weight: 700; color: var(--on-accent); background: linear-gradient(135deg, var(--grad1), var(--grad2));
+}
+.hero .addr.is-q { color: var(--hero-ink); }
+[data-magnetic] { transition: transform .25s cubic-bezier(.2, .8, .3, 1); }
+@media (max-width: 560px) {
+  /* phones have the floating Ask my AI button, so the badge by the photo would be a duplicate */
+  .hero .badge.ai { display: none; }
+}

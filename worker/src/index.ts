@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import site from '../../content/site.json';
-import projects from '../../content/projects.json';
 import ADMIN_HTML from './admin.html';
+import { askAssistant, cleanHistory } from './assistant';
 
 type Bindings = {
   DB: D1Database;
@@ -24,64 +24,6 @@ app.use(
     allowHeaders: ['content-type', 'authorization'],
   })
 );
-
-/* ------------------------------------------------------------------ */
-/* Knowledge base: built ONLY from the approved content files.         */
-/* The assistant physically cannot know anything Mayank didn't approve.*/
-/* ------------------------------------------------------------------ */
-function buildKb(): string {
-  const p = Object.values(projects)
-    .map(
-      (x) =>
-        `PROJECT ${x.name}: ${x.hook} ${'role' in x ? `Role: ${x.role} ` : ''}Stack: ${x.chips.join(', ')}. ` +
-        `${x.problem.join(' ')} Decisions: ${x.decisions.map((d) => `${d.d} ${d.x}`).join(' ')} ` +
-        `Measured: ${x.measured.join('; ')}.`
-    )
-    .join('\n');
-  const stories = site.stories.map((s) => `WORK STORY: ${s.title}. ${s.body} ${s.punchline}`).join('\n');
-  const rolaa = `ROLAA (founder chapter): ${site.rolaa.heading} ${site.rolaa.line} ${site.rolaa.blocks
-    .map((b) => `${b.label}: ${b.text}`)
-    .join(' ')}`;
-  const writing = site.writing.map((w) => `ARTICLE: ${w.title} (${w.date}, ${w.source}) ${w.url}`).join('\n');
-  return [
-    `ABOUT MAYANK SONI: ${site.about}`,
-    `TAGLINE: ${site.hero.tagline} ${site.hero.subline}`,
-    `BACKGROUND: ${site.credStrip.join(' | ')}`,
-    `WHAT HE DOES: ${site.whatIDo.map((w) => `${w.k} ${w.s}`).join(' ')}`,
-    `EXPERIENCE (RedBlox is his current role): ${site.experience
-      .map((e) => `${e.name} (${e.meta}${e.tag ? `, ${e.tag}` : ''})${e.line ? `: ${e.line}` : ''}`)
-      .join(' | ')}.`,
-    `SKILLS BY AREA. AI and agents: LangGraph, LangChain, RAG pipelines, autonomous and reasoning agents, prompt and eval design, OpenAI, Claude and Gemini APIs, Claude Code as a daily tool (used in axo-agent, the tutor, and RedBlox RAG work). Voice AI: LiveKit, Deepgram, Cartesia, WebRTC, VAD and semantic turn detection, latency engineering (used in health-desk-ai and ai-language-tutor). Backend: Python, FastAPI, Node.js, TypeScript, Kafka, Redis, PostgreSQL, Temporal workflows, AWS Lambda, event-driven and multi-tenant architecture (used at ClickPe, RedBlox, Rolaa, and the Cerno backend on AWS). Frontend and mobile: React, Next.js, React Native (used in Rolaa, the Cerno web and mobile apps, and project frontends). Infra and delivery: Docker, Cloudflare Workers and Pages, testing and evals as first-class work.`,
-    `CURRENT WORK AT REDBLOX: builds production AI systems, including RAG pipelines and a multi-tenant conversational AI platform for WhatsApp and Telegram with per-tenant circuit breakers and per-channel rate limits, handling 5K+ events a day. One slow tenant cannot block the rest.`,
-    `BELIEFS: ${site.beliefs.map((b) => `${b.b} (${b.r})`).join(' ')}`,
-    stories,
-    rolaa,
-    p,
-    writing,
-    `OFFICE HOURS: ${site.officeHours.text} Booking: ${site.meta.links.topmate}`,
-    `CONTACT: email ${site.meta.email}, LinkedIn ${site.meta.links.linkedin}, GitHub ${site.meta.links.github}`,
-  ].join('\n\n');
-}
-
-const SYSTEM_PROMPT =
-  `You are the assistant on Mayank Soni's personal portfolio website. ` +
-  `Answer questions about Mayank using ONLY the knowledge base below. Rules: ` +
-  `1) If NOTHING in the knowledge base relates to the question, say exactly: "I don't know. Ask Mayank directly: ${'' + 'hi@mayanksonihq.com'}". If the knowledge base covers part of it, answer that part with specifics and name the gap naturally in one clause (do not append the canned refusal sentence). ` +
-  `2) Never invent projects, employers, numbers, dates, or opinions. ` +
-  `3) Never state salary, availability status, or personal details beyond the knowledge base. ` +
-  `4) Keep answers under 150 words, plain and friendly. Prefer concrete facts (project names, numbers, outcomes) over generic phrases; vague summaries are failures. ` +
-  `5) Never use em dashes in your replies. ` +
-  `6) Only mention the Topmate booking link if the user explicitly asks about booking, scheduling, a call, or mentorship. Never volunteer it otherwise. ` +
-  `7) Mayank does not publish a phone number. For mentorship, interview prep or career guidance calls: offer the Topmate booking link. ` +
-  `8) INTENT SWITCH: if the user wants to contact Mayank, leave him a message, hire him, reach him, or have a hiring, collaboration or project conversation (including asking for a call about those), reply with exactly [[TAKE_MESSAGE]] and nothing else. The chat will then collect their message for Mayank, who replies by email and can set up a Google Meet. ` +
-  `9) For subjective or comparison questions (best project, favorite work, strongest skill), never refuse. Compare honestly using the project details in the knowledge base: what each project demonstrates through its stated decisions and measured results, then let the visitor judge. Never fabricate a ranking or opinion Mayank has not stated. ` +
-  `10) If a question is partially answerable from the knowledge base, answer the part you know instead of refusing entirely. ` +
-  `11) For identity questions (who is he, define him, introduce him, tell me about him), give a rounded introduction with specifics: software engineer in Bengaluru, worked at ClickPe (YC W23), co-founded Rolaa AI and took it to 500 beta users, was the lead engineer at Cerno (a money app for people new to the UK, web and mobile) and built it end to end, and now builds production AI systems at RedBlox; AI systems, backends that hold up in production, and the apps on top. ` +
-  `12) For experience questions, never state a number of years (none is published). Describe the arc instead: started in backend, built payment orchestration at ClickPe (YC W23), co-founded and ran Rolaa AI, now builds production AI systems at RedBlox, plus Cerno, where he was lead engineer and built it end to end, and the four public projects. At Cerno he was the lead engineer, not a founder, co-founder or founding engineer. ` +
-  `13) For technology or skills questions, answer by AREA and tailor to what was asked: agentic or AI questions get the AI and agents stack, backend questions get the backend stack, voice questions get the voice stack. Name where each skill was used (which project or employer). Never dump the full flat list unless the user asks for everything. ` +
-  `14) Be conversational, not encyclopedic: when it fits, end with ONE short follow-up offer, like asking if they want the backend side too or a specific project's details. Never more than one question, never pushy. ` +
-  `\n\nKNOWLEDGE BASE:\n` +
-  buildKb();
 
 /* ------------------------------- helpers ------------------------------- */
 const bad = (c: any, msg: string, status = 400) => c.json({ error: msg }, status);
@@ -220,16 +162,11 @@ app.post('/api/assistant', async (c) => {
   const body = await c.req.json().catch(() => null);
   const question = clean(body?.question, 500);
   if (!question) return bad(c, 'question is required');
-  const res = (await c.env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
-    messages: [
-      { role: 'system', content: SYSTEM_PROMPT },
-      { role: 'user', content: question },
-    ],
-    max_tokens: 300,
-  })) as { response?: string };
-  const answer = (res.response ?? '').replaceAll('—', ',').trim() ||
-    `I don't know. Ask Mayank directly: ${site.meta.email}`;
-  return c.json({ answer });
+  let answer = '';
+  try {
+    answer = await askAssistant(c.env.AI, question, cleanHistory(body?.history));
+  } catch {}
+  return c.json({ answer: answer || `Sorry, I couldn't think that one through just now. Try again in a moment, or email Mayank: ${site.meta.email}` });
 });
 
 /* --------------------------- admin page (UI) --------------------------- */
