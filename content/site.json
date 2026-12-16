@@ -89,7 +89,7 @@
         "Next.js",
         "React Native"
       ],
-      "role": "lead engineer · live product",
+      "role": "a live product I led for a friend's startup",
       "links": [
         {
           "label": "app",
@@ -183,6 +183,17 @@
       ],
       "repo": "https://github.com/Mayank06711/expense-tracker",
       "icon": "wallet"
+    },
+    {
+      "slug": "mayanksonihq",
+      "name": "mayanksonihq.com",
+      "hook": "This site: static pages on Cloudflare's edge, a Workers API, and an AI that answers from its own content.",
+      "chips": [
+        "Astro",
+        "Workers",
+        "D1"
+      ],
+      "icon": "cloud"
     }
   ],
   "storiesHeading": "Backends that hold up when things go wrong.",
@@ -247,7 +258,7 @@
     }
   },
   "aboutHeading": "Messy at the start, simple by the time I'm done.",
-  "about": "I'm Mayank, a software engineer in Bengaluru. I started in backend, built payment orchestration at ClickPe (YC W23) and co-founded Rolaa AI, taking it to 500 beta users. Today at RedBlox I build multi-tenant backends and the AI layer on top of them. For Cerno, a live money app for people new to the UK, I was the lead engineer and built the product end to end, from the backend on AWS to the web and mobile apps. I like problems that are messy at the start and simple by the time I'm done.",
+  "about": "I'm Mayank, a software engineer in Bengaluru. I started in backend, built payment orchestration at ClickPe (YC W23) and co-founded Rolaa AI, taking it to 500 beta users. Today at RedBlox I build multi-tenant backends and the AI layer on top of them. As lead engineer, I also led the product build of Cerno for a friend's startup: a live money app for people new to the UK, built end to end, from the backend on AWS to the web and mobile apps. I like problems that are messy at the start and simple by the time I'm done.",
   "stats": [
     {
       "value": "+50%",

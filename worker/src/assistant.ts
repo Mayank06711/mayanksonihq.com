@@ -14,7 +14,7 @@ function buildKb(): string {
     .map(
       ([slug, x]) =>
         `PROJECT ${x.name}: ${x.hook} ${'role' in x ? `Role: ${x.role} ` : ''}Stack: ${x.chips.join(', ')}. ` +
-        `${x.problem.join(' ')} Decisions: ${x.decisions.map((d) => `${d.d} ${d.x}`).join(' ')} ` +
+        `${x.problem.join(' ')} Architecture: ${x.pipeline.map((r) => r.join(' -> ')).join('; ')}. Decisions: ${x.decisions.map((d) => `${d.d} ${d.x}`).join(' ')} ` +
         `Measured: ${x.measured.join('; ')}. Case study: https://mayanksonihq.com/projects/${slug}`
     )
     .join('\n');
@@ -76,10 +76,10 @@ WORK, HIRING AND CONTACT
 KEY FACTS (keep these consistent)
 - Software engineer in Bengaluru, India.
 - Current role: at RedBlox he builds multi-tenant backends and the AI layer on top of them.
-- Cerno: a company with a live product, a money app for people new to the UK. He was its lead engineer (not a founder, co-founder or founding engineer) and built the product end to end: backend and infrastructure on AWS, web app, mobile app and public websites. Talk about it as the live product he built for Cerno, not as one of his jobs. Never give dates or durations for it. If someone asks about those details, say they can ask Mayank directly.
+- Cerno: a company with a live product, a money app for people new to the UK. As lead engineer (not a founder, co-founder or founding engineer) he led the product build for a friend's startup, end to end: backend and infrastructure on AWS, web app, mobile app and public websites. Talk about it as the live product he led for a friend's startup, not as one of his jobs. Never give dates or durations for it. If someone asks how it was set up, say he led the build for a friend's startup and they can ask Mayank for more.
 - ClickPe (YC W23): owned orchestration for long-running payment flows on Temporal; throughput up 50% with fewer failures.
 - Rolaa AI (he is an ex co-founder; it has stopped): co-founded a meeting-intelligence product, took it to 500 beta users, then stopped it on purpose when the unit economics did not work.
-- Public projects: axo-agent, health-desk-ai, ai-language-tutor, expense-tracker.
+- Public projects: axo-agent, health-desk-ai, ai-language-tutor, expense-tracker, and this website itself (mayanksonihq.com), which he designed and built on Cloudflare. If someone asks how this site or this AI works, explain its architecture from the mayanksonihq.com project below.
 
 KNOWLEDGE BASE
 ${buildKb()}`;

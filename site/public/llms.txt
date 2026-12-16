@@ -1,6 +1,6 @@
 # Mayank Soni
 
-> Software engineer in Bengaluru, India. I take hard problems apart and build the systems that solve them: AI systems, backends that hold up in production, and the apps on top. Built payment orchestration at ClickPe (YC W23). Currently building multi-tenant backends and the AI layer on top of them at RedBlox. Lead engineer for Cerno, a live money app for people new to the UK, built end to end. Ex co-founder of Rolaa AI, a meeting-intelligence SaaS taken to 500 beta users.
+> Software engineer in Bengaluru, India. I take hard problems apart and build the systems that solve them: AI systems, backends that hold up in production, and the apps on top. Built payment orchestration at ClickPe (YC W23). Currently building multi-tenant backends and the AI layer on top of them at RedBlox. As lead engineer, led the product build of Cerno, a live money app for people new to the UK, for a friend's startup. Ex co-founder of Rolaa AI, a meeting-intelligence SaaS taken to 500 beta users.
 
 ## Projects
 
@@ -8,6 +8,7 @@
 - [axo-agent](https://mayanksonihq.com/projects/axo-agent): an autonomous agent that tests how AI-ready a website is (LangGraph, Playwright, SSE)
 - [health-desk-ai](https://mayanksonihq.com/projects/health-desk-ai): a voice agent that books hospital appointments, P95 under 2 seconds (LiveKit, Deepgram, Cartesia)
 - [ai-language-tutor](https://mayanksonihq.com/projects/ai-language-tutor): a voice-first English to Hindi tutor with memory, tests and evals
+- [mayanksonihq.com](https://mayanksonihq.com/projects/mayanksonihq): this website, static Astro pages on Cloudflare Pages, a Hono API on Workers with D1, an AI assistant on Workers AI that answers from the site's own content, and Turnstile on forms
 - [expense-tracker](https://mayanksonihq.com/projects/expense-tracker): a small app with production-grade engineering, idempotent APIs, 113 tests
 
 ## Writing

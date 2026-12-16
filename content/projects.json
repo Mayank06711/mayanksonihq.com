@@ -10,7 +10,7 @@
       "React Native",
       "Plaid"
     ],
-    "role": "Lead engineer. I built the product end to end: the backend and infrastructure on AWS, the web app, the mobile app, and the public websites joincerno.com and cernocredit.com.",
+    "role": "Lead engineer. I led the product build for a friend's startup, end to end: the backend and infrastructure on AWS, the web app, the mobile app, and the public websites joincerno.com and cernocredit.com.",
     "screens": [
       {
         "src": "/img/cerno/web-dashboard.webp",
@@ -310,6 +310,70 @@
       "113 integration tests",
       "one-script EC2 deploy with TLS, built and operated by me",
       "multi-stage Docker build"
+    ]
+  },
+  "mayanksonihq": {
+    "name": "mayanksonihq.com",
+    "hook": "This website: static pages on Cloudflare's edge, a small API on Workers, and an AI that answers from the site's own content.",
+    "role": "Designed and built end to end.",
+    "chips": [
+      "Astro",
+      "Cloudflare Pages",
+      "Workers",
+      "Hono",
+      "D1",
+      "Workers AI",
+      "Turnstile"
+    ],
+    "problem": [
+      "Most portfolios are a page that says the same thing to everyone. I wanted one that shows the work, answers a visitor's questions about it and takes messages, without a server to look after.",
+      "It also had to stay fast on a phone and stay honest: every fact the AI gives comes from the same content that builds the pages."
+    ],
+    "pipeline": [
+      [
+        "visitor",
+        "Cloudflare Pages · Astro",
+        "Worker API · Hono",
+        "D1 · Workers AI"
+      ],
+      [
+        "git push",
+        "GitHub Actions",
+        "Pages + Worker deploy"
+      ]
+    ],
+    "keyNode": "Worker API · Hono",
+    "decisions": [
+      {
+        "d": "Static first, with one small API.",
+        "x": "Astro builds every page ahead of time and Cloudflare Pages serves them from the edge. The only server code is a Hono app on Workers for the assistant, feedback and messages, so there is no server to run or patch."
+      },
+      {
+        "d": "One content file feeds the site and the AI.",
+        "x": "The pages and the assistant's knowledge both come from the same JSON files, bundled into the Worker at deploy. When the site changes, the AI changes with it, so it can't drift from what the pages say."
+      },
+      {
+        "d": "An AI that stays on the facts.",
+        "x": "Workers AI runs Llama 3.3 70B with a system prompt built from that content. It answers in the third person, suggests three follow-up questions after every answer, and switches to taking a message when someone wants to reach me."
+      },
+      {
+        "d": "Bots out, humans in.",
+        "x": "Forms are protected by Cloudflare Turnstile and verified on the server. Feedback lands in D1 and only shows on the site after I approve it in a small admin page."
+      },
+      {
+        "d": "Motion without a framework.",
+        "x": "Page transitions use the browser's own View Transitions API, and the glass uses SVG displacement in Chromium with a frosted fallback elsewhere. All of it turns off for people who prefer reduced motion."
+      },
+      {
+        "d": "Readable by AI agents too.",
+        "x": "An llms.txt and an agents.json describe the site for AI crawlers and agents, next to the usual sitemap."
+      }
+    ],
+    "measured": [
+      "25 KB of JavaScript across the whole site, 9 KB gzipped",
+      "12 KB gzipped homepage HTML",
+      "38 KB gzipped Worker bundle",
+      "every push to main deploys the site and the API through GitHub Actions"
     ]
   }
 }
