@@ -8,7 +8,7 @@
 - [axo-agent](https://mayanksonihq.com/projects/axo-agent): an autonomous agent that tests how AI-ready a website is (LangGraph, Playwright, SSE)
 - [health-desk-ai](https://mayanksonihq.com/projects/health-desk-ai): a voice agent that books hospital appointments, P95 under 2 seconds (LiveKit, Deepgram, Cartesia)
 - [ai-language-tutor](https://mayanksonihq.com/projects/ai-language-tutor): a voice-first English to Hindi tutor with memory, tests and evals
-- [mayanksonihq.com](https://mayanksonihq.com/projects/mayanksonihq): this website, static Astro pages on Cloudflare Pages, a Hono API on Workers with D1, an AI assistant on Workers AI that answers from the site's own content, and Turnstile on forms
+- [mayanksonihq.com](https://mayanksonihq.com/projects/mayanksonihq): this website, static Astro pages on Cloudflare Pages, a Hono API on Workers with D1, an AI assistant on Workers AI that answers from the site's own content, and Turnstile on feedback and thumbs-up
 - [expense-tracker](https://mayanksonihq.com/projects/expense-tracker): a small app with production-grade engineering, idempotent APIs, 113 tests
 
 ## Writing
