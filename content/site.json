@@ -298,7 +298,7 @@
     {
       "name": "ClickPe",
       "meta": "YC W23",
-      "tag": "",
+      "tag": "Full-time",
       "line": "Owned orchestration for long-running payment flows on Temporal. Throughput went up 50% with fewer failures."
     }
   ],
