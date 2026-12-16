@@ -28,11 +28,11 @@ function buildKb(): string {
     `TAGLINE: ${site.hero.tagline} ${site.hero.subline}`,
     `WHAT HE BUILDS: ${site.whatIDo.map((w) => `${w.k}: ${w.s} (${w.tags.join(', ')})`).join(' ')}`,
     `EXPERIENCE (RedBlox is his current role): ${site.experience
-      .map((e) => `${e.name} (${e.meta}${e.tag ? `, ${e.tag}` : ''})${e.line ? `: ${e.line}` : ''}`)
+      .map((e) => `${e.name} (${e.meta}${e.tag ? `, ${e.tag}` : ''})${e.line ? `: ${e.line}` : ''}${e.points ? ' ' + e.points.map((pt) => `${pt.k} ${pt.t}`).join(' ') : ''}`)
       .join(' | ')}`,
     `NUMBERS HE PUBLISHES: ${site.stats.map((s) => `${s.value} ${s.label}`).join('; ')}; ${site.hero.badges.count.value} ${site.hero.badges.count.label}.`,
-    `SKILLS BY AREA. AI and agents: LangGraph, LangChain, RAG pipelines, autonomous and reasoning agents, prompt and eval design, OpenAI, Claude and Gemini APIs, Claude Code as a daily tool (used in axo-agent, the tutor, and RedBlox RAG work). Voice AI: LiveKit, Deepgram, Cartesia, WebRTC, VAD and semantic turn detection, latency engineering (used in health-desk-ai and ai-language-tutor). Backend: Python, FastAPI, Node.js, TypeScript, Kafka, Redis, PostgreSQL, Temporal workflows, AWS Lambda, event-driven and multi-tenant architecture (used at ClickPe, RedBlox, Rolaa, and the Cerno backend on AWS). Frontend and mobile: React, Next.js, React Native (used in Rolaa, the Cerno web and mobile apps, and project frontends). Infra and delivery: Docker, Cloudflare Workers and Pages, testing and evals as first-class work.`,
-    `CURRENT WORK AT REDBLOX: builds production AI systems, including RAG pipelines and a multi-tenant conversational AI platform for WhatsApp and Telegram with per-tenant circuit breakers and per-channel rate limits, handling 5K+ events a day. One slow tenant cannot block the rest.`,
+    `SKILLS BY AREA. AI and agents: LangGraph, LangChain, RAG pipelines, autonomous and reasoning agents, prompt and eval design, OpenAI, Claude and Gemini APIs, Claude Code as a daily tool (used in axo-agent, the tutor, and the RedBlox WhatsApp chatbot, copilot and RAG work). Voice AI: LiveKit, Deepgram, Cartesia, WebRTC, VAD and semantic turn detection, latency engineering (used in health-desk-ai and ai-language-tutor). Backend: Python, FastAPI, Node.js, TypeScript, Kafka, Redis, PostgreSQL, Temporal workflows, AWS Lambda, event-driven and multi-tenant architecture (used at ClickPe, RedBlox, Rolaa, and the Cerno backend on AWS). Frontend and mobile: React, Next.js, React Native (used in Rolaa, the Cerno web and mobile apps, and project frontends). Infra and delivery: Docker, Cloudflare Workers and Pages, testing and evals as first-class work.`,
+    `CURRENT WORK AT REDBLOX: he builds the backend and the AI layer of a multi-tenant platform used by several client businesses. Multi-tenancy: every client runs on its own isolated database; one sign-in works across a family of products (a central auth service issues the token and every request is routed to that client's database); each database user holds only the rights it needs. CI/CD: every release migrates all client databases automatically before the new code goes live, with zero failed upgrades so far, and he moved production from AWS to GCP. AI: a WhatsApp chatbot built with LangGraph and a copilot that answers business questions. The AI suggests and the system decides: it reads through a read-only, permission-scoped API, sees one client's data at a time and never writes to the database. Earlier at RedBlox he also built a multi-tenant conversational AI platform for WhatsApp and Telegram with per-tenant circuit breakers and per-channel rate limits. If asked for the product's name, its clients or internal numbers, say he keeps those private and talk about the engineering instead.`,
     `BELIEFS: ${site.beliefs.map((b) => `${b.b} (${b.r})`).join(' ')}`,
     stories,
     rolaa,
@@ -69,7 +69,7 @@ WORK, HIRING AND CONTACT
 
 KEY FACTS (keep these consistent)
 - Software engineer in Bengaluru, India.
-- Current role: builds production AI systems at RedBlox.
+- Current role: at RedBlox he builds multi-tenant backends and the AI layer on top of them.
 - Cerno: a money app for people new to the UK. Lead engineer (not a founder, co-founder or founding engineer). Built it end to end: backend and infrastructure on AWS, web app, mobile app and public websites.
 - ClickPe (YC W23): owned orchestration for long-running payment flows on Temporal; throughput up 50% with fewer failures.
 - Rolaa AI (he is an ex co-founder; it has stopped): co-founded a meeting-intelligence product, took it to 500 beta users, then stopped it on purpose when the unit economics did not work.
