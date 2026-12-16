@@ -53,7 +53,7 @@
   "whatIDo": [
     {
       "k": "AI systems",
-      "s": "Voice agents, autonomous agents and RAG platforms that hold up in production.",
+      "s": "Voice agents, WhatsApp chatbots and copilots wired into live businesses safely: the AI suggests, the system decides.",
       "tags": [
         "LiveKit",
         "LangGraph",
@@ -62,7 +62,7 @@
     },
     {
       "k": "Backend systems",
-      "s": "Payment flows that recover on their own, event pipelines at 5K+ events a day, and serverless APIs on AWS.",
+      "s": "Multi-tenant backends with a database per client, CI/CD that migrates every client on release, and payment flows that recover on their own.",
       "tags": [
         "Temporal",
         "Kafka",
@@ -89,7 +89,7 @@
         "Next.js",
         "React Native"
       ],
-      "role": "lead engineer",
+      "role": "a live product I led for a friend's startup",
       "links": [
         {
           "label": "app",
@@ -183,6 +183,17 @@
       ],
       "repo": "https://github.com/Mayank06711/expense-tracker",
       "icon": "wallet"
+    },
+    {
+      "slug": "mayanksonihq",
+      "name": "mayanksonihq.com",
+      "hook": "This site: static pages on Cloudflare's edge, a Workers API, and an AI that answers from its own content.",
+      "chips": [
+        "Astro",
+        "Workers",
+        "D1"
+      ],
+      "icon": "cloud"
     }
   ],
   "storiesHeading": "Backends that hold up when things go wrong.",
@@ -203,23 +214,23 @@
       "where": "ClickPe · YC W23"
     },
     {
-      "title": "One slow tenant can't block the rest",
-      "body": "At RedBlox I build a multi-tenant AI platform for WhatsApp and Telegram. One tenant's slow model endpoint was quietly holding up everyone, so I added per-tenant circuit breakers and per-channel rate limits.",
-      "punchline": "5K+ events a day, and the problem stayed fixed.",
+      "title": "Every client gets its own database",
+      "body": "At RedBlox every client runs on its own database. One sign-in covers a family of products: a central auth service issues the token, and every request is routed to that client's database. Schema changes reach every client through CI/CD with no manual step, because each release migrates all client databases before the new code goes live.",
+      "punchline": "Zero failed upgrades. Then I moved production from AWS to GCP.",
       "pipeline": [
         [
-          "gateway",
-          "streams",
-          "breaker",
-          "out"
+          "login",
+          "token check",
+          "tenant router",
+          "client DB"
         ]
       ],
-      "keyNode": "breaker",
+      "keyNode": "tenant router",
       "where": "RedBlox"
     }
   ],
   "rolaa": {
-    "label": "THE FOUNDER CHAPTER",
+    "label": "ROLAA AI · EX CO-FOUNDER",
     "heading": "Meetings end. Follow-ups don't happen. Deals quietly leak.",
     "line": "A co-founder and I decided that was worth fixing, so we built Rolaa AI.",
     "cta": "Read the story",
@@ -247,7 +258,7 @@
     }
   },
   "aboutHeading": "Messy at the start, simple by the time I'm done.",
-  "about": "I'm Mayank, a software engineer in Bengaluru. I started in backend, built payment orchestration at ClickPe (YC W23), co-founded Rolaa AI and took it to 500 beta users, and built Cerno end to end as its lead engineer. Today I build production AI systems at RedBlox. I like problems that are messy at the start and simple by the time I'm done.",
+  "about": "I'm Mayank, a software engineer in Bengaluru. I started in backend, built payment orchestration at ClickPe (YC W23) and co-founded Rolaa AI, taking it to 500 beta users. Today at RedBlox I build multi-tenant backends and the AI layer on top of them. As lead engineer, I also led the product build of Cerno for a friend's startup: a live money app for people new to the UK, built end to end, from the backend on AWS to the web and mobile apps. I like problems that are messy at the start and simple by the time I'm done.",
   "stats": [
     {
       "value": "+50%",
@@ -258,14 +269,14 @@
       "label": "Beta users · Rolaa AI"
     },
     {
-      "value": "5K+",
-      "label": "Events a day · RedBlox"
+      "value": "0",
+      "label": "Failed database upgrades across every client · RedBlox"
     }
   ],
   "beliefs": [
     {
       "b": "Truth lives in the database, not the prompt.",
-      "r": "health-desk-ai prevents double-booking with a DB constraint, not an instruction"
+      "r": "at RedBlox the AI suggests and the system decides · health-desk-ai blocks double-booking with a DB constraint"
     },
     {
       "b": "If it isn't measured, it isn't done.",
@@ -279,26 +290,34 @@
   "experience": [
     {
       "name": "RedBlox",
-      "meta": "Production AI systems",
+      "meta": "Backend and AI",
       "tag": "Now",
-      "line": "RAG pipelines and a multi-tenant AI platform for WhatsApp and Telegram, built so one slow tenant can't block the rest. 5K+ events a day."
-    },
-    {
-      "name": "Cerno",
-      "meta": "Lead engineer",
-      "tag": "",
-      "line": "A money app for people new to the UK, built end to end: the backend and infrastructure on AWS, the web app, the mobile app and the public websites."
+      "line": "I build the backend and the AI layer of a multi-tenant platform used by several client businesses at once, from the data model and APIs to authentication, releases and cloud infrastructure.",
+      "points": [
+        {
+          "k": "Multi-tenancy with a database per client.",
+          "t": "Every client runs on its own isolated database. One sign-in works across a family of products: a central auth service issues the token and every request is routed to that client's database, with each database user holding only the rights it needs."
+        },
+        {
+          "k": "CI/CD with no manual step.",
+          "t": "Every release migrates all client databases automatically before the new code goes live, with zero failed upgrades so far. I also moved production from AWS to GCP."
+        },
+        {
+          "k": "AI that is safe on live data.",
+          "t": "A WhatsApp chatbot built with LangGraph and a copilot that answers business questions. The AI suggests and the system decides: it reads through a read-only, permission-scoped API, sees one client's data at a time and never writes to the database."
+        }
+      ]
     },
     {
       "name": "Rolaa AI",
-      "meta": "Ex co-founder",
-      "tag": "Founder",
+      "meta": "Meeting-intelligence SaaS",
+      "tag": "Ex co-founder",
       "line": "Co-founded a meeting-intelligence product and took it to 500 beta users, then stopped it on purpose when the unit economics didn't work."
     },
     {
       "name": "ClickPe",
       "meta": "YC W23",
-      "tag": "",
+      "tag": "Full-time",
       "line": "Owned orchestration for long-running payment flows on Temporal. Throughput went up 50% with fewer failures."
     }
   ],

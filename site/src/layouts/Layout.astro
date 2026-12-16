@@ -325,6 +325,7 @@ const ld = {
       const hideHello = () => { hello.classList.remove('show'); setTimeout(() => (hello.hidden = true), 300); };
       const openAsk = (q?: string) => {
         opened = true;
+        try { sessionStorage.setItem('ask-hello', 'done'); } catch {}
         panel.hidden = false;
         launcher.hidden = true;
         launcher.classList.remove('pulse');
@@ -348,18 +349,22 @@ const ld = {
         try { sessionStorage.setItem('ask-hello', 'done'); } catch {}
       });
 
-      // say hi when someone lands: once per visit, after the hero has settled
-      let helloDone = false;
-      try { helloDone = sessionStorage.getItem('ask-hello') === 'done'; } catch {}
+      // say hi when someone lands: on every home page load until the visitor closes the
+      // bubble or opens the chat; other pages greet only if the visit started there
+      const onHome = !!document.getElementById('hero');
+      let helloOff = false;
+      try {
+        helloOff = !!sessionStorage.getItem('ask-hello') || (!onHome && sessionStorage.getItem('ask-hello-seen') === '1');
+      } catch {}
       launcher.classList.add('pulse');
-      if (!helloDone) {
+      if (!helloOff) {
         setTimeout(() => {
           if (opened) return;
           hello.hidden = false;
           requestAnimationFrame(() => hello.classList.add('show'));
-          try { sessionStorage.setItem('ask-hello', 'done'); } catch {}
-          setTimeout(() => { if (!opened) hideHello(); }, 14000);
-        }, document.getElementById('hero') ? 2600 : 1200);
+          try { sessionStorage.setItem('ask-hello-seen', '1'); } catch {}
+          setTimeout(() => { if (!opened) hideHello(); }, 16000);
+        }, onHome ? 2600 : 1200);
       }
 
       const scrollChat = () => messages.scrollTo({ top: messages.scrollHeight, behavior: 'smooth' });
@@ -440,8 +445,27 @@ const ld = {
         }
       }
 
+      // follow-up questions the assistant suggests under its latest answer
+      const showFollowups = (qs: unknown) => {
+        if (!Array.isArray(qs)) return;
+        const wrap = document.createElement('div');
+        wrap.className = 'ask-chips in-panel ask-follow';
+        qs.slice(0, 3).forEach((q) => {
+          if (typeof q !== 'string' || !q.trim()) return;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.dataset.askQ = q;
+          b.textContent = q;
+          wrap.appendChild(b);
+        });
+        if (!wrap.childElementCount) return;
+        messages.appendChild(wrap);
+        scrollChat();
+      };
+
       async function ask(q: string) {
         suggest?.remove();
+        messages.querySelectorAll('.ask-follow').forEach((n) => n.remove());
         say(q, 'user');
         if (flow.step) { await handleFlow(q); return; }
         if (CONTACT_RE.test(q)) { startFlow(); return; }
@@ -459,6 +483,7 @@ const ld = {
           if (String(data.answer).includes('[[TAKE_MESSAGE]]')) { startFlow(); return; }
           history.push({ role: 'user', content: q }, { role: 'assistant', content: String(data.answer) });
           say(data.answer, 'bot');
+          showFollowups(data.followups);
         } catch {
           done();
           say("I can't reach my backend right now. Email Mayank directly: hi@mayanksonihq.com", 'bot');
@@ -566,7 +591,7 @@ const ld = {
       .ask-hello-x { position: absolute; right: 8px; top: 6px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 18px; cursor: pointer; }
       .ask-hello-x:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
       .wave { font-size: 26px; line-height: 1; display: inline-block; transform-origin: 70% 70%; }
-      .ask-hello.show .wave { animation: wave 1.8s ease-in-out .3s 2; }
+      .ask-hello.show .wave { animation: wave 2.4s ease-in-out .3s infinite; }
       @keyframes wave {
         0%, 60%, 100% { transform: rotate(0); }
         10%, 30% { transform: rotate(16deg); }
@@ -583,6 +608,9 @@ const ld = {
       }
       .ask-chips button:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); transform: translateY(-1px); }
       .ask-chips.in-panel { margin: 2px 0 0; }
+      .ask-follow { animation: follow-in .35s ease-out both; }
+      .ask-follow button { font-weight: 600; text-align: left; }
+      @keyframes follow-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
       /* thinking dots */
       .ask-typing { display: inline-flex; gap: 5px; padding: 13px 14px; }

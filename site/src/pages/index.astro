@@ -274,6 +274,11 @@ const drops = [
             <div>
               <h3>{e.name}<span class="exp-meta">{e.meta}</span></h3>
               {e.line && <p>{e.line}</p>}
+              {e.points && (
+                <ul class="exp-points">
+                  {e.points.map((pt) => <li><strong>{pt.k}</strong> {pt.t}</li>)}
+                </ul>
+              )}
             </div>
             {e.tag ? <span class={e.tag === 'Now' ? 'exp-tag now' : 'exp-tag'}>{e.tag}</span> : <span></span>}
           </li>
@@ -482,9 +487,9 @@ const drops = [
       { show: 'Is he open to roles?', ask: 'Is Mayank open to new opportunities?',
         answer: 'Yes. He is open to full-time roles and serious project engagements.' },
       { show: 'Tell me about Cerno', ask: 'Tell me about Cerno',
-        answer: 'As lead engineer, he built the backend on AWS, the web app and the mobile app.' },
+        answer: 'A live money app for people new to the UK. He led the build for a friend\'s startup as lead engineer: the backend on AWS, the web app and the mobile app.' },
       { show: 'His backend work?', ask: 'What backend work has Mayank done?',
-        answer: 'Payment flows at ClickPe that raised throughput by 50%, and event pipelines at RedBlox that handle 5K+ events a day.' },
+        answer: 'A multi-tenant backend at RedBlox with a database for every client, and payment flows at ClickPe that raised throughput by 50%.' },
       { show: 'Built any AI agents?', ask: 'What AI agents has Mayank built?',
         answer: 'Yes: a voice agent that books hospital appointments, an agent that tests how AI-ready a website is, and a voice tutor.' },
     ];

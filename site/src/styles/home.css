@@ -234,9 +234,20 @@
   color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 .exp-tag.now { color: var(--on-accent); background: var(--accent); }
+.exp-points { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; max-width: 760px; }
+.exp-points li {
+  position: relative; padding-left: 18px; color: var(--body); font-size: 14.5px; line-height: 1.6;
+}
+.exp-points li::before {
+  content: ""; position: absolute; left: 2px; top: .62em; width: 7px; height: 7px; border-radius: 2px;
+  background: var(--accent); transform: rotate(45deg);
+}
+.exp-points strong { color: var(--ink, inherit); font-weight: 700; }
 @media (max-width: 560px) {
   .exp-row { grid-template-columns: auto minmax(0, 1fr); gap: 14px; padding: 18px; }
-  .exp-tag { grid-column: 2; justify-self: start; }
+  .exp-tag { grid-column: 1 / -1; justify-self: start; }
+  /* below the 46px mark + 14px gap, let the text use the full card width */
+  .exp-row p, .exp-points { margin-left: -60px; }
 }
 
 /* technologies */

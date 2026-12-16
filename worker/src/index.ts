@@ -162,11 +162,14 @@ app.post('/api/assistant', async (c) => {
   const body = await c.req.json().catch(() => null);
   const question = clean(body?.question, 500);
   if (!question) return bad(c, 'question is required');
-  let answer = '';
+  let reply = { answer: '', followups: [] as string[] };
   try {
-    answer = await askAssistant(c.env.AI, question, cleanHistory(body?.history));
+    reply = await askAssistant(c.env.AI, question, cleanHistory(body?.history));
   } catch {}
-  return c.json({ answer: answer || `Sorry, I couldn't think that one through just now. Try again in a moment, or email Mayank: ${site.meta.email}` });
+  if (!reply.answer) {
+    return c.json({ answer: `Sorry, I couldn't think that one through just now. Try again in a moment, or email Mayank: ${site.meta.email}`, followups: [] });
+  }
+  return c.json(reply);
 });
 
 /* --------------------------- admin page (UI) --------------------------- */
