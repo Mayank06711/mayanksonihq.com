@@ -1,6 +1,6 @@
 # Mayank Soni
 
-> Software engineer in Bengaluru, India. I take hard problems apart and build the systems that solve them: AI systems, backends that hold up in production, and the apps on top. Built payment orchestration at ClickPe (YC W23). Built Cerno end to end as its lead engineer; currently building multi-tenant backends and the AI layer on top of them at RedBlox. Ex co-founder of Rolaa AI, a meeting-intelligence SaaS taken to 500 beta users.
+> Software engineer in Bengaluru, India. I take hard problems apart and build the systems that solve them: AI systems, backends that hold up in production, and the apps on top. Built payment orchestration at ClickPe (YC W23). Currently building multi-tenant backends and the AI layer on top of them at RedBlox. Lead engineer for Cerno, a live money app for people new to the UK, built end to end. Ex co-founder of Rolaa AI, a meeting-intelligence SaaS taken to 500 beta users.
 
 ## Projects
 

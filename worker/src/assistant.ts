@@ -19,7 +19,7 @@ function buildKb(): string {
     )
     .join('\n');
   const stories = site.stories.map((s) => `WORK STORY (${s.where}): ${s.title}. ${s.body} ${s.punchline}`).join('\n');
-  const rolaa = `ROLAA AI (his founder chapter, co-founded with ${site.rolaa.cofounder.name}): ${site.rolaa.heading} ${site.rolaa.line} ${site.rolaa.blocks
+  const rolaa = `ROLAA AI (his ex co-founder chapter, co-founded with ${site.rolaa.cofounder.name}): ${site.rolaa.heading} ${site.rolaa.line} ${site.rolaa.blocks
     .map((b) => `${b.label}: ${b.text}`)
     .join(' ')}`;
   const writing = site.writing.map((w) => `ARTICLE: ${w.title} (${w.date}, ${w.source}) ${w.url}`).join('\n');
@@ -27,7 +27,7 @@ function buildKb(): string {
     `ABOUT: ${site.about}`,
     `TAGLINE: ${site.hero.tagline} ${site.hero.subline}`,
     `WHAT HE BUILDS: ${site.whatIDo.map((w) => `${w.k}: ${w.s} (${w.tags.join(', ')})`).join(' ')}`,
-    `EXPERIENCE (RedBlox is his current role): ${site.experience
+    `JOBS (RedBlox is his current role): ${site.experience
       .map((e) => `${e.name} (${e.meta}${e.tag ? `, ${e.tag}` : ''})${e.line ? `: ${e.line}` : ''}${e.points ? ' ' + e.points.map((pt) => `${pt.k} ${pt.t}`).join(' ') : ''}`)
       .join(' | ')}`,
     `NUMBERS HE PUBLISHES: ${site.stats.map((s) => `${s.value} ${s.label}`).join('; ')}; ${site.hero.badges.count.value} ${site.hero.badges.count.label}.`,
@@ -70,7 +70,7 @@ WORK, HIRING AND CONTACT
 KEY FACTS (keep these consistent)
 - Software engineer in Bengaluru, India.
 - Current role: at RedBlox he builds multi-tenant backends and the AI layer on top of them.
-- Cerno: a money app for people new to the UK. Lead engineer (not a founder, co-founder or founding engineer). Built it end to end: backend and infrastructure on AWS, web app, mobile app and public websites.
+- Cerno: a company with a live product, a money app for people new to the UK. He was its lead engineer (not a founder, co-founder or founding engineer) and built the product end to end: backend and infrastructure on AWS, web app, mobile app and public websites. Talk about it as the live product he built for Cerno, not as one of his jobs. Never give dates or durations for it. If someone asks about those details, say they can ask Mayank directly.
 - ClickPe (YC W23): owned orchestration for long-running payment flows on Temporal; throughput up 50% with fewer failures.
 - Rolaa AI (he is an ex co-founder; it has stopped): co-founded a meeting-intelligence product, took it to 500 beta users, then stopped it on purpose when the unit economics did not work.
 - Public projects: axo-agent, health-desk-ai, ai-language-tutor, expense-tracker.
