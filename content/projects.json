@@ -358,7 +358,7 @@
       },
       {
         "d": "Bots out, humans in.",
-        "x": "Forms are protected by Cloudflare Turnstile and verified on the server. Feedback lands in D1 and only shows on the site after I approve it in a small admin page."
+        "x": "Feedback and thumbs-up are protected by Cloudflare Turnstile and verified on the server. Feedback lands in D1 and only shows on the site after I approve it in a small admin page."
       },
       {
         "d": "Motion without a framework.",
