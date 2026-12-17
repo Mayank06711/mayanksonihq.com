@@ -217,7 +217,7 @@
     {
       "title": "Every client gets its own database",
       "body": "At RedBlox every client runs on its own database. One sign-in covers a family of products: a central auth service issues the token, and every request is routed to that client's database. Schema changes reach every client through CI/CD with no manual step, because each release migrates all client databases before the new code goes live.",
-      "punchline": "Zero failed upgrades. Then I moved production from AWS to GCP.",
+      "punchline": "Zero failed upgrades so far, on every release.",
       "pipeline": [
         [
           "login",
@@ -293,7 +293,7 @@
       "name": "RedBlox",
       "meta": "Backend and AI",
       "tag": "Now",
-      "line": "I build the backend and the AI layer of a multi-tenant platform used by several client businesses at once, from the data model and APIs to authentication, releases and cloud infrastructure.",
+      "line": "I build the backend and the AI layer of a multi-tenant platform used by several client businesses at once, from the data model and APIs to authentication, releases and the AWS infrastructure it runs on.",
       "points": [
         {
           "k": "Multi-tenancy with a database per client.",
@@ -301,7 +301,7 @@
         },
         {
           "k": "CI/CD with no manual step.",
-          "t": "Every release migrates all client databases automatically before the new code goes live, with zero failed upgrades so far. I also moved production from AWS to GCP."
+          "t": "Every release migrates all client databases automatically before the new code goes live on AWS, with zero failed upgrades so far."
         },
         {
           "k": "AI that is safe on live data.",
