@@ -201,13 +201,13 @@
   "stories": [
     {
       "title": "Payments that recover on their own",
-      "body": "At ClickPe (YC W23) I owned orchestration for long-running payment flows: Temporal workflows, a distributed queue underneath, and compensation logic for every unhappy path.",
+      "body": "At ClickPe (YC W23) I owned orchestration for long-running payment flows on AWS: Python (FastAPI) and Go services behind ALB and CloudFront, Temporal workflows in Python, an SQS queue underneath, and compensation logic for every unhappy path.",
       "punchline": "Throughput went up 50% with fewer failures.",
       "pipeline": [
         [
           "API",
           "Temporal workflows",
-          "queue",
+          "SQS queue",
           "banking rails"
         ]
       ],
@@ -242,7 +242,7 @@
       },
       {
         "label": "WHAT WE BUILT",
-        "text": "A bot that joins your Google Meet, Zoom or Teams calls, captures everything through a LiveKit pipeline, transcribes it, syncs outcomes to Slack, Notion, Jira and HubSpot, and then handles the follow-ups: AI-written emails and WhatsApp messages, with replies read and routed automatically. I built the capture pipeline, the streaming backbone, the integrations and the outreach workers, together with my co-founder Harsh Raj Srivastava. We took it to 500 beta users and raised 25,000 dollars in cloud credits from AWS, GCP and Azure."
+        "text": "A bot that joins your Google Meet, Zoom or Teams calls, captures everything through a LiveKit pipeline, transcribes it, syncs outcomes to Slack, Notion, Jira and HubSpot, and then handles the follow-ups: AI-written emails and WhatsApp messages, with replies read and routed automatically. I built the capture pipeline, the streaming backbone, the integrations and the outreach workers on AWS, together with my co-founder Harsh Raj Srivastava. We took it to 500 beta users and raised 25,000 dollars in cloud credits from AWS, GCP and Azure."
       },
       {
         "label": "WHY WE STOPPED",
