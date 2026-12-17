@@ -348,6 +348,10 @@
           "t": "Designed a distributed queue architecture on AWS SQS that raised payment throughput by 50% and cut transaction failures."
         },
         {
+          "k": "A voice AI agent for loan conversion.",
+          "t": "Built a voice AI agent that handled loan conversion directly with customers, and handed the conversation to the human operations team whenever a person was needed."
+        },
+        {
           "k": "Serverless instead of manual work.",
           "t": "Architected workflows on AWS Lambda that cut manual operations by 70% and development time by 50%."
         },
