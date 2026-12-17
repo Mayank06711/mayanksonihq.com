@@ -201,8 +201,9 @@ const ld = {
       </form>
     </div>
 
-    <button id="to-top" class="to-top glass solid" type="button" aria-label="Back to top" title="Back to top">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    <button id="to-top" class="to-top glass solid" type="button">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      <span>Back to top</span>
     </button>
 
     <script>
@@ -321,12 +322,19 @@ const ld = {
         });
       }
 
-      /* ---------- back to top: shows once you've scrolled down, takes you straight up ---------- */
+      /* ---------- back to top: a pill under the menu bar that slides in when you scroll back up
+         (past the first screen) and hides again when you scroll down or reach the top ---------- */
       const toTop = document.getElementById('to-top') as HTMLButtonElement;
       let topRaf = 0;
+      let lastY = scrollY;
       const checkTop = () => {
         topRaf = 0;
-        toTop.classList.toggle('show', scrollY > innerHeight * 0.9);
+        const y = scrollY;
+        const dy = y - lastY;
+        if (y < innerHeight * 0.9) toTop.classList.remove('show');
+        else if (dy < -4) toTop.classList.add('show');
+        else if (dy > 4) toTop.classList.remove('show');
+        if (Math.abs(dy) > 4) lastY = y;
       };
       addEventListener('scroll', () => { if (!topRaf) topRaf = requestAnimationFrame(checkTop); }, { passive: true });
       checkTop();
@@ -677,22 +685,26 @@ const ld = {
       #ask-form { display: flex; gap: 8px; border-top: 1px solid var(--line); padding: 10px; }
       #ask-form input { border-radius: 999px; padding: 11px 16px; }
       .ask-send { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; background: var(--btn-bg); color: var(--btn-ink); }
-      /* back to top: bottom-left, opposite the Ask button. visibility keeps it out of the Tab order
-         while it is hidden */
+      /* back to top: a pill centred just under the sticky menu bar (top 14px + its height).
+         visibility keeps it out of the Tab order while it is hidden */
       .to-top {
-        position: fixed; left: 20px; bottom: 20px; z-index: 50;
-        width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
-        cursor: pointer; color: var(--accent);
-        opacity: 0; visibility: hidden; transform: translateY(12px);
-        transition: opacity .25s ease, transform .25s ease, visibility 0s linear .25s;
+        position: fixed; left: 50%; top: calc(14px + var(--nav-h) + 12px); z-index: 39;
+        display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px 9px 13px;
+        border-radius: 999px; cursor: pointer; white-space: nowrap;
+        color: var(--hero-ink); font: 600 14px var(--font-sans);
+        opacity: 0; visibility: hidden; transform: translate(-50%, -10px);
+        transition: opacity .25s ease, transform .35s cubic-bezier(.2, 1, .3, 1), visibility 0s linear .35s;
       }
-      .to-top.show { opacity: 1; visibility: visible; transform: none; transition: opacity .25s ease, transform .25s ease, visibility 0s; }
-      .to-top:hover { transform: translateY(-2px); }
+      .to-top svg { color: var(--accent); }
+      .to-top.show {
+        opacity: 1; visibility: visible; transform: translate(-50%, 0);
+        transition: opacity .25s ease, transform .35s cubic-bezier(.2, 1, .3, 1), visibility 0s;
+      }
+      .to-top.show:hover { transform: translate(-50%, 1px); }
       .to-top:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
       .ask-panel:not([hidden]) ~ .to-top { display: none; }
       @media print { .to-top { display: none; } }
       @media (max-width: 640px) {
-        .to-top { left: 14px; bottom: 14px; }
         .ask-launcher { right: 14px; bottom: 14px; }
         .ask-hello { right: 14px; bottom: 74px; }
         .ask-panel { right: 12px; bottom: 12px; width: calc(100vw - 24px); }
