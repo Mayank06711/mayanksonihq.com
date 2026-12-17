@@ -91,7 +91,7 @@ const linkLabel = (l: string) => (l === 'app' ? 'Open the app' : l);
           <p class="label">Problem</p>
           <h2>What needed solving</h2>
         </div>
-        <div>{p.problem.map((para) => <p class="para">{para}</p>)}</div>
+        <div data-more-group={p.problem.length > 1 ? '' : undefined}>{p.problem.map((para, i) => <p class={i > 0 ? 'para more-detail' : 'para'}>{para}</p>)}</div>
       </div>
     </section>
 
@@ -109,7 +109,7 @@ const linkLabel = (l: string) => (l === 'app' ? 'Open the app' : l);
           <div class="card decision">
             <span class="num">{String(i + 1).padStart(2, '0')}</span>
             <h3>{d.d}</h3>
-            <p>{d.x}</p>
+            <p class="clamp" style="--lines: 3">{d.x}</p>
           </div>
         ))}
       </div>
@@ -175,6 +175,7 @@ const linkLabel = (l: string) => (l === 'app' ? 'Open the app' : l);
   .two h2 { margin-top: 6px; }
   .para { margin-bottom: 14px; font-size: 17px; line-height: 1.7; color: var(--body); }
   .para:last-child { margin-bottom: 0; }
+  .two :global(.more) { margin-top: 0; }
 
   .arch { padding: 22px; }
 

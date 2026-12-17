@@ -204,6 +204,7 @@ const ld = {
     <script>
       import { API_BASE as API } from '../lib/api';
       import { applyLiquid, initLiquid } from '../lib/liquid';
+      import { initReadMore } from '../lib/readmore';
 
       const root = document.documentElement;
 
@@ -247,6 +248,9 @@ const ld = {
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && !pop.hidden) { openPop(false); themeBtn.focus(); }
       });
+
+      /* ---------- read more: long text shows a few lines, the rest opens in place ---------- */
+      initReadMore();
 
       /* ---------- glass: liquid edges in Chrome and Edge, light that follows the pointer ---------- */
       initLiquid();
