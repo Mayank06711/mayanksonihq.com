@@ -200,7 +200,7 @@ const drops = [
           <article class="card story">
             <p class="where">{s.where}</p>
             <h3>{s.title}</h3>
-            <p>{s.body}</p>
+            <p class="story-body clamp" style="--lines: 3">{s.body}</p>
             <p class="punchline">{s.punchline}</p>
             <Pipeline rows={s.pipeline} keyNode={s.keyNode} />
           </article>
@@ -239,7 +239,7 @@ const drops = [
         <div>
           <p class="label">About</p>
           <h2 class="sec-title" id="about-title">{aboutHeading}</h2>
-          <p class="about-text">{about}</p>
+          <p class="about-text clamp" style="--lines: 4">{about}</p>
         </div>
         <div class="stats stagger">
           {stats.map((s) => <div class="card stat"><b>{s.value}</b><span>{s.label}</span></div>)}
@@ -269,14 +269,14 @@ const drops = [
       </div>
       <ol class="exp stagger">
         {experience.map((e) => (
-          <li class="card exp-row">
+          <li class="card exp-row" data-more-group={e.points ? '' : undefined}>
             <span class="exp-mark" aria-hidden="true">{initials(e.name)}</span>
             <div>
               <h3>{e.name}<span class="exp-meta">{e.meta}</span></h3>
               {e.line && <p>{e.line}</p>}
               {e.points && (
-                <ul class="exp-points">
-                  {e.points.map((pt) => <li><strong>{pt.k}</strong> {pt.t}</li>)}
+                <ul class="exp-points" data-more-after>
+                  {e.points.map((pt) => <li><strong>{pt.k}</strong><span class="more-detail"> {pt.t}</span></li>)}
                 </ul>
               )}
             </div>

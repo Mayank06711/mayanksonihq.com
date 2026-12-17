@@ -269,6 +269,27 @@ h3 { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
+/* read more (lib/readmore.ts): long text shows a few lines, ending in "…", and opens in place.
+   Only under html.js, so with no JS every word shows. */
+.js .clamp:not(.open) {
+  display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;
+  -webkit-line-clamp: var(--lines, 3); line-clamp: var(--lines, 3);
+}
+.js [data-more-group]:not(.open) .more-detail { display: none; }
+.more {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 2px 0;
+  background: none; border: 0; cursor: pointer;
+  font: inherit; font-size: 14px; font-weight: 700; color: var(--accent-ink);
+}
+.more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.more:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.more[hidden] { display: none; }
+@media print {
+  .js .clamp:not(.open) { display: block; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }
+  .js [data-more-group]:not(.open) .more-detail { display: revert; }
+  .more { display: none; }
+}
+
 /* grid children may shrink below their content width; without this, wide
    scroll-strips (pipelines) blow out their column and clip the whole section */
 .grid2 > *, .grid3 > *, .stagger > * { min-width: 0; }
