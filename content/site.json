@@ -313,13 +313,49 @@
       "name": "Rolaa AI",
       "meta": "Meeting-intelligence SaaS",
       "tag": "Ex co-founder",
-      "line": "Co-founded a meeting-intelligence product and took it to 500 beta users, then stopped it on purpose when the unit economics didn't work."
+      "line": "Co-founded a meeting-intelligence product and took it to 500 beta users, then stopped it on purpose when the unit economics didn't work.",
+      "points": [
+        {
+          "k": "An AI agent that joins the call.",
+          "t": "Built the agent that joins meetings on its own, records them and produces accurate transcripts."
+        },
+        {
+          "k": "Follow-ups that send themselves.",
+          "t": "Turned each conversation into follow-ups delivered to participants over email and WhatsApp."
+        },
+        {
+          "k": "Architecture with my co-founder.",
+          "t": "Designed the system architecture and the AI pipeline together, shipping and iterating with early users."
+        },
+        {
+          "k": "Product and go-to-market.",
+          "t": "Drove the product direction, the go-to-market and the early customer conversations."
+        }
+      ]
     },
     {
       "name": "ClickPe",
       "meta": "YC W23",
       "tag": "Full-time",
-      "line": "Owned orchestration for long-running payment flows on Temporal. Throughput went up 50% with fewer failures."
+      "line": "Backend engineer on the payment infrastructure and internal tooling, with services in Python (FastAPI) and Go behind ALB and CloudFront on AWS.",
+      "points": [
+        {
+          "k": "Payments that recover on their own.",
+          "t": "Owned the workflow orchestration for long-running payment flows with Temporal and Python, which made them more reliable and fault tolerant."
+        },
+        {
+          "k": "50% more payment throughput.",
+          "t": "Designed a distributed queue architecture on AWS SQS that raised payment throughput by 50% and cut transaction failures."
+        },
+        {
+          "k": "Serverless instead of manual work.",
+          "t": "Architected workflows on AWS Lambda that cut manual operations by 70% and development time by 50%."
+        },
+        {
+          "k": "An LLM that sets up new services.",
+          "t": "Built an LLM-based code template generator that halved the time to bootstrap a new service, with over 85% of the generated code correct."
+        }
+      ]
     }
   ],
   "tech": [
